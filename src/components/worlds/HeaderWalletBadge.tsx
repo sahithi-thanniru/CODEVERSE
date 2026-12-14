@@ -92,15 +92,15 @@ export function HeaderWalletBadge({
     <Link
       href="/dashboard"
       title="View Learner Profile & Dashboard"
-      className="hidden items-center gap-2 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] py-1 pl-1.5 pr-3 transition-colors hover:border-[var(--cv-rose)] sm:flex"
+      className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] py-1 pl-1.5 pr-2.5 transition-colors hover:border-[var(--cv-rose)] sm:inline-flex xl:pr-3"
     >
       <GamingAvatar
         avatarId={avatar}
         completedLevels={completedLevels}
         size="sm"
-        className="h-7 w-7"
+        className="h-7 w-7 shrink-0"
       />
-      <span className="text-xs font-medium text-[var(--cv-text)]">
+      <span className="max-w-[88px] truncate text-xs font-medium text-[var(--cv-text)] xl:max-w-[124px]">
         @{username || "learner"}
       </span>
       <span className="text-[var(--cv-border-strong)]">|</span>
@@ -111,13 +111,13 @@ export function HeaderWalletBadge({
             : { scale: 1 }
         }
         transition={{ duration: 0.35 }}
-        className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+        className={`inline-flex items-center gap-1 rounded-xs px-1 py-0.5 font-mono text-[11px] font-medium transition-colors xl:px-1.5 ${
           pulseXp
             ? "bg-[var(--cv-rose)] text-white"
             : "text-[var(--cv-rose)]"
         }`}
       >
-        <Sparkles className="h-3 w-3" />
+        <Sparkles className="h-3 w-3 shrink-0" />
         {xp} XP
       </motion.span>
       <motion.span
@@ -127,13 +127,13 @@ export function HeaderWalletBadge({
             : { scale: 1, y: 0 }
         }
         transition={{ duration: 0.35 }}
-        className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
+        className={`inline-flex items-center gap-1 rounded-xs px-1 py-0.5 font-mono text-[11px] font-medium transition-colors xl:px-1.5 ${
           pulseCoins
             ? "bg-[var(--cv-sage)] text-white"
             : "text-[var(--cv-sage)]"
         }`}
       >
-        <Coins className="h-3 w-3" />
+        <Coins className="h-3 w-3 shrink-0" />
         {coins}
       </motion.span>
     </Link>
