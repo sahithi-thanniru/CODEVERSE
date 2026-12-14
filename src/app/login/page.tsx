@@ -18,7 +18,7 @@ export default function LoginPage() {
     >
       <Suspense
         fallback={
-          <div className="py-8 text-center font-mono text-xs text-slate-400">
+          <div className="py-8 text-center font-mono text-xs text-[var(--cv-muted)]">
             Loading login console...
           </div>
         }

@@ -255,20 +255,20 @@ export function SettingsView({
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       {/* Header Banner */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="card-surface flex flex-col justify-between gap-4 rounded-3xl border border-white/12 p-6 sm:flex-row sm:items-center sm:p-8"
+        className="flex flex-col justify-between gap-4 border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:flex-row sm:items-center sm:p-8"
       >
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/12 px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200">
+          <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--cv-rose)]">
             <Sliders className="h-3.5 w-3.5" />
-            Player Preferences
+            Learner Preferences
           </span>
-          <h1 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-white">
+          <h1 className="mt-2 font-serif text-3xl font-normal text-[var(--cv-text)]">
             CODEVERSE Settings
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-[var(--cv-muted)]">
             Customize your profile, coding sandbox, audio channels, and account security.
           </p>
         </div>
@@ -277,7 +277,7 @@ export function SettingsView({
           type="button"
           onClick={handleSaveAll}
           disabled={isPending}
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.6)] transition-all hover:brightness-110 disabled:opacity-60"
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)] disabled:opacity-60"
         >
           {isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -289,8 +289,8 @@ export function SettingsView({
       </motion.section>
 
       {!settingsTableReady && (
-        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-xs text-amber-200">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="mt-5 flex items-start gap-3 border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <span>
             Run <code>supabase/migrations/005_coding_battle_and_settings.sql</code>{" "}
             in your Supabase SQL Editor to persist learning, appearance, sound, and notification settings in the database.
@@ -301,9 +301,9 @@ export function SettingsView({
       {saveMessage && (
         <div
           role="status"
-          className="mt-5 flex items-center gap-2.5 rounded-2xl border border-emerald-400/40 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-200"
+          className="mt-5 flex items-center gap-2.5 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
           <span>{saveMessage}</span>
         </div>
       )}
@@ -311,9 +311,9 @@ export function SettingsView({
       {saveError && (
         <div
           role="alert"
-          className="mt-5 flex items-center gap-2.5 rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-sm text-rose-200"
+          className="mt-5 flex items-center gap-2.5 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700" />
           <span>{saveError}</span>
         </div>
       )}
@@ -332,10 +332,10 @@ export function SettingsView({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-all sm:text-sm ${
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xs border px-4 py-3 text-left text-xs font-medium transition-colors sm:text-sm ${
                   active
-                    ? "border-cyan-400/55 bg-cyan-500/15 text-cyan-200 shadow-[0_0_20px_-6px_rgba(34,211,238,0.5)]"
-                    : "border-white/10 bg-[#080d22]/85 text-slate-300 hover:border-purple-400/40 hover:text-white"
+                    ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
+                    : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)] hover:border-[var(--cv-rose)] hover:text-[var(--cv-text)]"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -345,15 +345,15 @@ export function SettingsView({
           })}
         </aside>
 
-        <section className="card-surface rounded-3xl border border-white/12 p-6 sm:p-8 lg:col-span-9">
+        <section className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:p-8 lg:col-span-9">
           {/* 1. ACCOUNT SETTINGS */}
           {activeTab === "account" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
                   Account Profile
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Your username and avatar appear on the public leaderboard and Battle Arena.
                 </p>
               </div>
@@ -362,7 +362,7 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="settings-fullname"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Full Name
                   </label>
@@ -371,14 +371,14 @@ export function SettingsView({
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d]/90 px-4 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-4 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="settings-username"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Username
                   </label>
@@ -387,7 +387,7 @@ export function SettingsView({
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d]/90 px-4 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-4 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -395,7 +395,7 @@ export function SettingsView({
               <div>
                 <label
                   htmlFor="settings-email"
-                  className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                 >
                   Email Address (Private)
                 </label>
@@ -404,7 +404,7 @@ export function SettingsView({
                   type="email"
                   value={email}
                   readOnly
-                  className="mt-1.5 w-full cursor-not-allowed rounded-xl border border-white/10 bg-[#050918]/80 px-4 py-2.5 text-sm text-slate-400"
+                  className="mt-1.5 w-full cursor-not-allowed rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-4 py-2.5 text-sm text-[var(--cv-muted)]"
                 />
               </div>
 
@@ -416,11 +416,11 @@ export function SettingsView({
                 onSelectEquipped={(id) => setAvatar(id)}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--cv-border)] pt-5">
                 <form action={signOutAction}>
                   <button
                     type="submit"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-[#0a1026] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/50 hover:text-rose-200"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-ivory)] px-4 py-2 text-xs font-medium text-[var(--cv-text)] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign Out
@@ -430,10 +430,10 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={() => setActiveTab("privacy")}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--cv-rose)] hover:underline"
                 >
                   <KeyRound className="h-3.5 w-3.5" />
-                  Manage Password & Account Deletion
+                  Manage Password &amp; Account Deletion
                 </button>
               </div>
             </div>
@@ -443,16 +443,16 @@ export function SettingsView({
           {activeTab === "learning" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
                   Learning Preferences
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Calibrate your preferred stack, daily goal, difficulty, and code editor theme.
                 </p>
               </div>
 
               <div>
-                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]">
                   Preferred Programming Languages
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -463,10 +463,10 @@ export function SettingsView({
                         key={lang.id}
                         type="button"
                         onClick={() => toggleLanguage(lang.id)}
-                        className={`cursor-pointer rounded-xl border px-3.5 py-2 font-mono text-xs font-semibold transition-all ${
+                        className={`cursor-pointer rounded-xs border px-3.5 py-2 font-mono text-xs font-semibold transition-colors ${
                           active
-                            ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-200"
-                            : "border-white/10 bg-[#060b1d] text-slate-400 hover:text-white"
+                            ? "border-[var(--cv-sage)] bg-[var(--cv-sage)] text-white"
+                            : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:border-[var(--cv-rose)] hover:text-[var(--cv-text)]"
                         }`}
                       >
                         {lang.id}
@@ -480,7 +480,7 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="pref-experience"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Experience Level
                   </label>
@@ -490,7 +490,7 @@ export function SettingsView({
                     onChange={(e) =>
                       setExperienceLevel(e.target.value as ExperienceLevel)
                     }
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3.5 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   >
                     {EXPERIENCE_LEVELS.map((tier) => (
                       <option key={tier.id} value={tier.id}>
@@ -503,7 +503,7 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="pref-difficulty"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Practice Difficulty Preference
                   </label>
@@ -516,7 +516,7 @@ export function SettingsView({
                         e.target.value as LearningDifficultyPreference
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3.5 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   >
                     <option value="Adaptive">Adaptive (Recommended)</option>
                     <option value="Beginner">Beginner Focus</option>
@@ -528,7 +528,7 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="pref-goal"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Daily Learning Goal
                   </label>
@@ -541,7 +541,7 @@ export function SettingsView({
                         Number(e.target.value) as 10 | 20 | 30 | 45 | 60
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3.5 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   >
                     <option value={10}>10 mins / day (Casual)</option>
                     <option value={20}>20 mins / day (Steady)</option>
@@ -554,7 +554,7 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="pref-editor-theme"
-                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                   >
                     Code Editor Theme
                   </label>
@@ -567,7 +567,7 @@ export function SettingsView({
                         e.target.value as EditorTheme
                       )
                     }
-                    className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3.5 py-2.5 text-sm text-white focus:border-cyan-400/70 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3.5 py-2.5 text-sm text-[var(--cv-text)] focus:border-[var(--cv-rose)] focus:outline-none"
                   >
                     <option value="cyber-navy">Cyber Navy (Default)</option>
                     <option value="midnight-purple">Midnight Purple</option>
@@ -583,10 +583,10 @@ export function SettingsView({
           {activeTab === "appearance" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
-                  Appearance & Motion
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
+                  Appearance &amp; Motion
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Changes apply immediately across CODEVERSE and persist across logins.
                 </p>
               </div>
@@ -594,8 +594,8 @@ export function SettingsView({
               <div className="grid gap-3 sm:grid-cols-3">
                 {(
                   [
-                    { id: "dark", label: "Dark Mode", desc: "Signature neon navy" },
-                    { id: "light", label: "Light Mode", desc: "High-brightness view" },
+                    { id: "light", label: "Classic Editorial (Default)", desc: "Crisp #FFFFFF & #F8F7F4 palette" },
+                    { id: "dark", label: "Evening Slate (Dark)", desc: "Restrained dark mode palette" },
                     { id: "system", label: "System Default", desc: "Matches OS preference" },
                   ] as const
                 ).map((mode) => (
@@ -608,25 +608,25 @@ export function SettingsView({
                         mode.id as AppearanceMode
                       )
                     }
-                    className={`cursor-pointer rounded-2xl border p-4 text-left transition-all ${
+                    className={`cursor-pointer border p-4 text-left transition-colors ${
                       settings.appearance_mode === mode.id
-                        ? "border-cyan-400 bg-cyan-500/15"
-                        : "border-white/10 bg-[#060b1d] hover:border-purple-400/45"
+                        ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
+                        : "border-[var(--cv-border)] bg-[var(--cv-ivory)] hover:border-[var(--cv-rose)]"
                     }`}
                   >
-                    <p className="text-sm font-bold text-white">{mode.label}</p>
-                    <p className="mt-1 text-xs text-slate-400">{mode.desc}</p>
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">{mode.label}</p>
+                    <p className="mt-1 text-xs text-[var(--cv-muted)]">{mode.desc}</p>
                   </button>
                 ))}
               </div>
 
               <div className="space-y-3">
-                <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
+                <label className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">
-                      Enable UI & Reward Animations
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">
+                      Enable UI &amp; Reward Animations
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[var(--cv-muted)]">
                       Turn off to keep reward transitions static.
                     </p>
                   </div>
@@ -636,16 +636,16 @@ export function SettingsView({
                     onChange={(e) =>
                       updateSettingsField("animations_enabled", e.target.checked)
                     }
-                    className="h-4 w-4 accent-cyan-400"
+                    className="h-4 w-4 accent-[var(--cv-rose)]"
                   />
                 </label>
 
-                <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
+                <label className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">
                       Force Reduced Motion
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[var(--cv-muted)]">
                       Overrides OS settings to minimize Framer Motion movement.
                     </p>
                   </div>
@@ -655,7 +655,7 @@ export function SettingsView({
                     onChange={(e) =>
                       updateSettingsField("reduced_motion", e.target.checked)
                     }
-                    className="h-4 w-4 accent-purple-400"
+                    className="h-4 w-4 accent-[var(--cv-rose)]"
                   />
                 </label>
               </div>
@@ -666,19 +666,19 @@ export function SettingsView({
           {activeTab === "sound" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
-                  Audio & Sound Effects
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
+                  Audio &amp; Sound Effects
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Controls synthesized Web Audio effects in Missions, Rewards, and Coding Battle.
                 </p>
               </div>
 
               <div className="space-y-3">
-                <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
+                <label className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">Master Audio</p>
-                    <p className="text-xs text-slate-400">Global mute/unmute switch</p>
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">Master Audio</p>
+                    <p className="text-xs text-[var(--cv-muted)]">Global mute/unmute switch</p>
                   </div>
                   <input
                     type="checkbox"
@@ -686,16 +686,16 @@ export function SettingsView({
                     onChange={(e) =>
                       updateSettingsField("master_sound", e.target.checked)
                     }
-                    className="h-4 w-4 accent-cyan-400"
+                    className="h-4 w-4 accent-[var(--cv-rose)]"
                   />
                 </label>
 
-                <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
+                <label className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">
-                      Star, XP & Coin Reward Chimes
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">
+                      Star, XP &amp; Coin Reward Chimes
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[var(--cv-muted)]">
                       Played when confirming level clear celebrations
                     </p>
                   </div>
@@ -705,17 +705,17 @@ export function SettingsView({
                     onChange={(e) =>
                       updateSettingsField("reward_sound", e.target.checked)
                     }
-                    className="h-4 w-4 accent-amber-400"
+                    className="h-4 w-4 accent-[var(--cv-rose)]"
                   />
                 </label>
 
-                <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
+                <label className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
                   <div>
-                    <p className="text-sm font-semibold text-white">
+                    <p className="text-sm font-semibold text-[var(--cv-text)]">
                       Coding Battle Audio Cues
                     </p>
-                    <p className="text-xs text-slate-400">
-                      Match start horn & victory fanfare
+                    <p className="text-xs text-[var(--cv-muted)]">
+                      Match start horn &amp; victory fanfare
                     </p>
                   </div>
                   <input
@@ -724,15 +724,15 @@ export function SettingsView({
                     onChange={(e) =>
                       updateSettingsField("battle_sound", e.target.checked)
                     }
-                    className="h-4 w-4 accent-purple-400"
+                    className="h-4 w-4 accent-[var(--cv-rose)]"
                   />
                 </label>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--cv-text)]">
                   <span>Effect Volume</span>
-                  <span className="font-mono text-cyan-300">
+                  <span className="font-mono text-[var(--cv-rose)]">
                     {settings.sound_volume}%
                   </span>
                 </div>
@@ -744,20 +744,20 @@ export function SettingsView({
                   onChange={(e) =>
                     updateSettingsField("sound_volume", Number(e.target.value))
                   }
-                  className="mt-3 w-full accent-cyan-400"
+                  className="mt-3 w-full accent-[var(--cv-rose)]"
                 />
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => playStarChime(3)}
-                    className="cursor-pointer rounded-lg border border-amber-400/35 bg-amber-500/12 px-3 py-1.5 font-mono text-xs text-amber-200"
+                    className="cursor-pointer rounded-xs border border-amber-200 bg-amber-50 px-3 py-1.5 font-mono text-xs font-medium text-amber-800 hover:bg-amber-100"
                   >
                     Test Reward Chime
                   </button>
                   <button
                     type="button"
                     onClick={() => playBattleHorn()}
-                    className="cursor-pointer rounded-lg border border-purple-400/35 bg-purple-500/12 px-3 py-1.5 font-mono text-xs text-purple-200"
+                    className="cursor-pointer rounded-xs border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--cv-rose)] hover:border-[var(--cv-rose)]"
                   >
                     Test Battle Horn
                   </button>
@@ -770,10 +770,10 @@ export function SettingsView({
           {activeTab === "notifications" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
                   In-App Notification Preferences
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Saved to your Supabase profile and honored across banners and battle invites.
                 </p>
               </div>
@@ -805,13 +805,13 @@ export function SettingsView({
                 ).map((item) => (
                   <label
                     key={item.key}
-                    className="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4"
+                    className="flex cursor-pointer items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-sm font-semibold text-[var(--cv-text)]">
                         {item.title}
                       </p>
-                      <p className="text-xs text-slate-400">{item.desc}</p>
+                      <p className="text-xs text-[var(--cv-muted)]">{item.desc}</p>
                     </div>
                     <input
                       type="checkbox"
@@ -819,7 +819,7 @@ export function SettingsView({
                       onChange={(e) =>
                         updateSettingsField(item.key, e.target.checked)
                       }
-                      className="h-4 w-4 accent-cyan-400"
+                      className="h-4 w-4 accent-[var(--cv-rose)]"
                     />
                   </label>
                 ))}
@@ -831,38 +831,38 @@ export function SettingsView({
           {activeTab === "privacy" && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
-                  Privacy & Security
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
+                  Privacy &amp; Security
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[var(--cv-muted)]">
                   Strict Row Level Security (RLS) restricts private settings, telemetry, and profiles strictly to your verified session.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4 text-xs text-slate-300 space-y-2">
-                <p className="flex items-center gap-2 font-mono text-cyan-300">
-                  <Lock className="h-3.5 w-3.5" />
+              <div className="space-y-2 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4 text-xs text-[var(--cv-text)]">
+                <p className="flex items-center gap-2 font-mono font-semibold text-[var(--cv-sage)]">
+                  <Lock className="h-3.5 w-3.5 text-[var(--cv-rose)]" />
                   Active Authenticated Session
                 </p>
                 <p>Account Email: {email}</p>
                 <p>Account ID: {userId.slice(0, 8)}••••••••{userId.slice(-4)}</p>
-                <p className="text-slate-400">
+                <p className="text-[var(--cv-muted)]">
                   Privacy Policy: Email, full name, and private settings are never exposed on public leaderboards or battle rooms—only your public `@username`, avatar, and competitive rating are shown.
                 </p>
               </div>
 
               {/* Change Password */}
-              <div className="rounded-2xl border border-white/10 bg-[#060b1d]/90 p-5 space-y-4">
-                <h3 className="font-[family-name:var(--font-space-grotesk)] text-base font-bold text-white">
+              <div className="space-y-4 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-5">
+                <h3 className="font-serif text-lg font-normal text-[var(--cv-text)]">
                   Change Password
                 </h3>
                 {passwordError && (
-                  <p className="rounded-xl border border-rose-400/40 bg-rose-500/12 px-3 py-2 text-xs text-rose-200">
+                  <p className="border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
                     {passwordError}
                   </p>
                 )}
                 {passwordStatus && (
-                  <p className="rounded-xl border border-emerald-400/40 bg-emerald-500/12 px-3 py-2 text-xs text-emerald-200">
+                  <p className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
                     {passwordStatus}
                   </p>
                 )}
@@ -892,7 +892,7 @@ export function SettingsView({
                   type="button"
                   disabled={changingPassword}
                   onClick={handleChangePassword}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-4 py-2 text-xs font-medium uppercase tracking-wider text-white hover:bg-[var(--cv-sage-hover)] disabled:opacity-50"
                 >
                   {changingPassword && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Update Password
@@ -900,21 +900,21 @@ export function SettingsView({
               </div>
 
               {/* Danger Zone: Delete Account */}
-              <div className="rounded-2xl border border-rose-400/35 bg-rose-500/8 p-5 space-y-3">
-                <h3 className="flex items-center gap-2 font-[family-name:var(--font-space-grotesk)] text-base font-bold text-rose-200">
-                  <Trash2 className="h-4 w-4" />
+              <div className="space-y-3 border border-rose-200 bg-rose-50 p-5">
+                <h3 className="flex items-center gap-2 font-serif text-lg font-normal text-rose-900">
+                  <Trash2 className="h-4 w-4 text-rose-700" />
                   Delete Account Permanently
                 </h3>
-                <p className="text-xs text-rose-100/80">
+                <p className="text-xs text-rose-800">
                   This permanently deletes your CODEVERSE account, XP, coins, world progress, battle stats, and settings. Type{" "}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono font-bold text-rose-200">
+                  <code className="bg-rose-100 px-1.5 py-0.5 font-mono font-bold text-rose-900">
                     DELETE
                   </code>{" "}
                   to confirm.
                 </p>
 
                 {deleteError && (
-                  <p className="rounded-xl border border-rose-400/45 bg-rose-500/20 px-3 py-2 text-xs text-rose-100">
+                  <p className="border border-rose-300 bg-rose-100 px-3 py-2 text-xs text-rose-900">
                     {deleteError}
                   </p>
                 )}
@@ -926,13 +926,13 @@ export function SettingsView({
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
                     placeholder="Type DELETE to confirm"
                     aria-label="Confirm account deletion by typing DELETE"
-                    className="rounded-xl border border-rose-400/35 bg-[#0a0614] px-4 py-2 text-sm text-white focus:border-rose-400 focus:outline-none sm:max-w-xs"
+                    className="rounded-xs border border-rose-300 bg-[var(--cv-surface)] px-4 py-2 text-sm text-[var(--cv-text)] focus:border-rose-500 focus:outline-none sm:max-w-xs"
                   />
                   <button
                     type="button"
                     disabled={deleting || deleteConfirmText.trim() !== "DELETE"}
                     onClick={handleDeleteAccount}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-400/60 bg-rose-600/80 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs border border-rose-700 bg-rose-700 px-4 py-2 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Delete My Account

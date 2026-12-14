@@ -82,39 +82,34 @@ export function EvolutionCelebrationOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#030613]/88 px-4 backdrop-blur-lg"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#252525]/60 px-4 backdrop-blur-sm"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(168,85,247,0.28),transparent_45%),radial-gradient(circle_at_50%_55%,rgba(251,191,36,0.2),transparent_60%)]"
-          />
-
           <motion.div
-            initial={{ opacity: 0, scale: prefersReduced ? 1 : 0.9 }}
+            initial={{ opacity: 0, scale: prefersReduced ? 1 : 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: prefersReduced ? 1 : 0.95 }}
-            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-purple-400/50 bg-[#080d24]/95 p-7 text-center shadow-[0_0_90px_-14px_rgba(168,85,247,0.75)] sm:p-9"
+            exit={{ opacity: 0, scale: prefersReduced ? 1 : 0.98 }}
+            className="relative w-full max-w-lg overflow-hidden border border-[var(--cv-border)] bg-[var(--cv-surface)] p-7 text-center sm:p-9"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-purple-400/45 bg-purple-500/20 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple-200">
-              <Zap className="h-3.5 w-3.5 text-amber-300" />
+            <span className="inline-flex items-center gap-2 border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[var(--cv-rose)]">
+              <Zap className="h-3.5 w-3.5 text-amber-600" />
               Character Evolution Unlocked
             </span>
 
             {/* Center Character Transformation Stage */}
-            <div className="relative mt-6 flex min-h-[168px] items-center justify-center">
+            <div className="relative mt-6 flex min-h-[168px] items-center justify-center border border-[var(--cv-border)] bg-[var(--cv-ivory)] py-4">
               {phase === "transforming" && !prefersReduced && (
                 <>
                   <motion.div
                     initial={{ scale: 0.4, opacity: 0.95 }}
-                    animate={{ scale: 2.3, opacity: 0 }}
+                    animate={{ scale: 2.2, opacity: 0 }}
                     transition={{ duration: 0.75, ease: "easeOut" }}
-                    className="pointer-events-none absolute h-32 w-32 rounded-full border-2 border-cyan-300 shadow-[0_0_60px_rgba(34,211,238,0.9)]"
+                    className="pointer-events-none absolute h-32 w-32 rounded-full border-2 border-[var(--cv-rose)]"
                   />
                   <motion.div
-                    initial={{ rotate: 0, scale: 0.7, opacity: 0.9 }}
-                    animate={{ rotate: 180, scale: 1.5, opacity: 0.15 }}
+                    initial={{ rotate: 0, scale: 0.7, opacity: 0.5 }}
+                    animate={{ rotate: 180, scale: 1.4, opacity: 0.08 }}
                     transition={{ duration: 0.75, ease: "easeInOut" }}
-                    className="pointer-events-none absolute h-36 w-36 rounded-full bg-gradient-to-tr from-purple-500/50 via-cyan-400/40 to-amber-300/50 blur-lg"
+                    className="pointer-events-none absolute h-36 w-36 rounded-full bg-[var(--cv-rose-soft)]"
                   />
                 </>
               )}
@@ -123,7 +118,7 @@ export function EvolutionCelebrationOverlay({
                 <motion.div
                   animate={
                     phase === "transforming" && !prefersReduced
-                      ? { scale: [1, 1.18, 0.75], rotate: [0, 8, -8] }
+                      ? { scale: [1, 1.16, 0.8], rotate: [0, 6, -6] }
                       : { scale: 1 }
                   }
                   transition={{ duration: 0.7 }}
@@ -139,7 +134,7 @@ export function EvolutionCelebrationOverlay({
                   initial={
                     prefersReduced
                       ? { opacity: 0 }
-                      : { scale: 0.55, opacity: 0, rotate: -10 }
+                      : { scale: 0.6, opacity: 0, rotate: -8 }
                   }
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}
                   transition={
@@ -160,31 +155,31 @@ export function EvolutionCelebrationOverlay({
 
             {phase !== "evolved" ? (
               <div className="mt-4 space-y-2">
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white">
+                <h2 className="font-serif text-2xl font-normal text-[var(--cv-text)]">
                   {phase === "before"
                     ? `${hero.name} (${prevMeta.title})`
-                    : "Channeling Mastery Aura..."}
+                    : "Advancing Character Form..."}
                 </h2>
-                <p className="font-mono text-xs text-cyan-300">
+                <p className="font-mono text-xs text-[var(--cv-rose)]">
                   {completedLevelsCount} Learning Levels Cleared — Evolving to Stage{" "}
                   {nextMeta.stageNumber}
                 </p>
               </div>
             ) : (
               <motion.div
-                initial={{ opacity: 0, y: prefersReduced ? 0 : 12 }}
+                initial={{ opacity: 0, y: prefersReduced ? 0 : 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-5 space-y-4"
               >
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-amber-500/15 px-3 py-0.5 font-mono text-xs font-bold uppercase text-amber-200">
-                    <Crown className="h-3.5 w-3.5 text-amber-300" />
+                  <div className="inline-flex items-center gap-1.5 border border-amber-300 bg-amber-50 px-3 py-0.5 font-mono text-xs font-semibold uppercase text-amber-800">
+                    <Crown className="h-3.5 w-3.5 text-amber-700" />
                     Stage {nextMeta.stageNumber} / 5 Achieved
                   </div>
-                  <h2 className="mt-2 bg-gradient-to-r from-cyan-200 via-purple-200 to-amber-200 bg-clip-text font-[family-name:var(--font-space-grotesk)] text-3xl font-extrabold uppercase tracking-wide text-transparent">
-                    {nextMeta.title} {hero.name}!
+                  <h2 className="mt-2 font-serif text-3xl font-normal text-[var(--cv-sage)]">
+                    {nextMeta.title} {hero.name}
                   </h2>
-                  <p className="mt-1.5 text-sm text-slate-300">
+                  <p className="mt-1.5 text-sm text-[var(--cv-muted)]">
                     {nextMeta.appearanceSummary}
                   </p>
                 </div>
@@ -193,9 +188,9 @@ export function EvolutionCelebrationOverlay({
                   {nextMeta.perks.map((perk) => (
                     <span
                       key={perk}
-                      className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/35 bg-cyan-500/12 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200"
+                      className="inline-flex items-center gap-1 border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--cv-text)]"
                     >
-                      <Sparkles className="h-3 w-3 text-amber-300" />
+                      <Sparkles className="h-3 w-3 text-[var(--cv-rose)]" />
                       {perk}
                     </span>
                   ))}
@@ -204,7 +199,7 @@ export function EvolutionCelebrationOverlay({
                 <button
                   type="button"
                   onClick={onContinue}
-                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-300/45 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-7 py-3 text-sm font-bold text-white shadow-[0_0_28px_-6px_rgba(34,211,238,0.65)] transition-all hover:brightness-110"
+                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-7 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)]"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" />

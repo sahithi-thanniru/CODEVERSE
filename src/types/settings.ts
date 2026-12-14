@@ -33,7 +33,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   learning_difficulty: "Adaptive",
   daily_goal_minutes: 20,
   editor_theme: "cyber-navy",
-  appearance_mode: "dark",
+  appearance_mode: "light",
   animations_enabled: true,
   reduced_motion: false,
   master_sound: true,

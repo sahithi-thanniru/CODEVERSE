@@ -33,8 +33,8 @@ export default function OnboardingPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#050816] font-mono text-sm text-cyan-300">
-          Initializing hero onboarding...
+        <div className="flex min-h-screen items-center justify-center bg-[var(--cv-bg)] font-mono text-sm text-[var(--cv-rose)]">
+          Initializing onboarding...
         </div>
       }
     >

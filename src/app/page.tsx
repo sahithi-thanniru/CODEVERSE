@@ -16,8 +16,8 @@ async function AuthAwareHomeShell() {
       <Navbar isAuthenticated={auth.isAuthenticated} profile={auth.profile} />
       <main className="flex-1">
         <HeroSection isAuthenticated={auth.isAuthenticated} />
-        <HowItWorksSection />
         <WorldsSection />
+        <HowItWorksSection />
         <GamificationSection />
         <FinalCtaSection isAuthenticated={auth.isAuthenticated} />
       </main>
@@ -27,15 +27,15 @@ async function AuthAwareHomeShell() {
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#050816]">
+    <div className="flex min-h-screen flex-col bg-[var(--cv-bg)] text-[var(--cv-text)]">
       <Suspense
         fallback={
           <>
             <Navbar />
             <main className="flex-1">
               <HeroSection />
-              <HowItWorksSection />
               <WorldsSection />
+              <HowItWorksSection />
               <GamificationSection />
               <FinalCtaSection />
             </main>

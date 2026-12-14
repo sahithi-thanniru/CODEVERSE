@@ -1,64 +1,98 @@
 @import "tailwindcss";
 
-:root {
-  --bg-abyss: #050816;
-  --bg-navy: #0a1026;
-  --bg-surface: #101836;
-  --accent-purple: #8b5cf6;
-  --accent-cyan: #22d3ee;
-  --text-primary: #f8fafc;
-  --text-muted: #94a3b8;
+:root,
+html[data-theme="light"] {
+  --cv-bg: #FFFFFF;
+  --cv-ivory: #F8F7F4;
+  --cv-surface: #FFFFFF;
+  --cv-text: #292929;
+  --cv-muted: #777777;
+  --cv-border: #EAEAEA;
+  --cv-border-strong: #D6D6D6;
+  --cv-rose: #A77B83;
+  --cv-rose-hover: #8F646C;
+  --cv-rose-soft: #FBF6F7;
+  --cv-rose-border: #EADADF;
+  --cv-sage: #78968D;
+  --cv-sage-hover: #627E76;
+  --cv-sage-soft: #F3F7F5;
+  --cv-sage-border: #D5E2DE;
+  /* Compatibility aliases mapped to classic editorial palette */
+  --cv-purple: #A77B83;
+  --cv-purple-hover: #8F646C;
+  --cv-purple-soft: #FBF6F7;
+  --cv-purple-border: #EADADF;
+  --cv-navy: #78968D;
+  --cv-navy-hover: #627E76;
+  --cv-navy-soft: #F3F7F5;
+  --cv-navy-border: #D5E2DE;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --cv-bg: #1C1B1A;
+  --cv-ivory: #242321;
+  --cv-surface: #2B2A27;
+  --cv-text: #F2F0EC;
+  --cv-muted: #ABA79F;
+  --cv-border: #3B3935;
+  --cv-border-strong: #4F4D47;
+  --cv-rose: #C89CA4;
+  --cv-rose-hover: #D6B0B7;
+  --cv-rose-soft: rgba(167, 123, 131, 0.16);
+  --cv-rose-border: rgba(200, 156, 164, 0.34);
+  --cv-sage: #9AB7AE;
+  --cv-sage-hover: #B0C9C1;
+  --cv-sage-soft: rgba(120, 150, 141, 0.16);
+  --cv-sage-border: rgba(154, 183, 174, 0.34);
+  --cv-purple: #C89CA4;
+  --cv-purple-hover: #D6B0B7;
+  --cv-purple-soft: rgba(167, 123, 131, 0.16);
+  --cv-purple-border: rgba(200, 156, 164, 0.34);
+  --cv-navy: #9AB7AE;
+  --cv-navy-hover: #B0C9C1;
+  --cv-navy-soft: rgba(120, 150, 141, 0.16);
+  --cv-navy-border: rgba(154, 183, 174, 0.34);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--bg-abyss);
-  --color-foreground: var(--text-primary);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-space-grotesk);
+  --color-background: var(--cv-bg);
+  --color-foreground: var(--cv-text);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-serif: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
-}
-
-html[data-theme="light"] {
   color-scheme: light;
 }
 
-html[data-theme="light"] body {
-  filter: invert(0.92) hue-rotate(180deg);
-}
-
-html[data-theme="light"] img,
-html[data-theme="light"] svg {
-  filter: invert(1) hue-rotate(180deg);
-}
-
 body {
-  background-color: var(--bg-abyss);
-  color: var(--text-primary);
+  background-color: var(--cv-bg);
+  color: var(--cv-text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
-/* Subtle tactical grid pattern used in hero & CTA surfaces */
-.bg-cyber-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* Rectangular editorial paper surface — minimal shadow, hairline border */
+.card-surface {
+  background-color: var(--cv-surface);
+  border-color: var(--cv-border);
+  box-shadow: none;
 }
 
-/* Soft top-edge highlight for elevated gaming cards */
-.card-surface {
-  background: linear-gradient(
-    180deg,
-    rgba(22, 31, 66, 0.78) 0%,
-    rgba(11, 16, 38, 0.92) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 20px 50px -24px rgba(2, 6, 23, 0.85);
+/* Kept subtle and blank so legacy callers remain strictly clean paper */
+.bg-cyber-grid {
+  background-color: var(--cv-bg);
+}
+
+.editorial-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cv-rose);
 }

@@ -17,7 +17,7 @@ import {
   Terminal,
   XCircle,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   generateAdaptiveBossAction,
   submitAdaptiveBossAttemptAction,
@@ -30,6 +30,7 @@ import {
 import { askAITutorAction } from "@/app/actions/ai/tutor";
 import { CodeEditor } from "@/components/missions/CodeEditor";
 import { CODING_WORLDS_LIST, getWorldBySlug } from "@/data/worlds";
+import { trackEvent } from "@/lib/analytics";
 import type { AIProviderStatus } from "@/lib/ai/ai-provider";
 import type {
   AdaptiveBossAnalysisReport,
@@ -178,6 +179,8 @@ export function AITutorWorkspace({
   const [bossError, setBossError] = useState<string | null>(null);
   const [recentBosses, setRecentBosses] =
     useState<BossAttemptHistoryItem[]>(bossHistory);
+  const trackedBossStartsRef = useRef<Set<string>>(new Set());
+  const trackedBossCompletionsRef = useRef<Set<string>>(new Set());
 
   const selectedTutorWorldObj = useMemo(
     () => getWorldBySlug(tutorWorld) ?? CODING_WORLDS_LIST[0],
@@ -232,6 +235,15 @@ export function AITutorWorkspace({
           ...nextHistory,
           { role: "tutor", content: res.reply },
         ]);
+        if (res.ok) {
+          trackEvent("ai_tutor_used", {
+            world_slug: tutorWorld,
+            programming_language: selectedTutorWorldObj.name,
+            difficulty: tutorMode,
+            feature_name: tutorIntent,
+            success: true,
+          });
+        }
         if (tutorIntent === "give_hint" && tutorHintTier < 3) {
           setTutorHintTier((prev) => Math.min(3, prev + 1) as 1 | 2 | 3);
         }
@@ -267,6 +279,14 @@ export function AITutorWorkspace({
       if (!res.ok || !res.draft) {
         setGenError(res.error ?? "Question validation rejected this draft.");
       } else {
+        const genWorldObj = getWorldBySlug(genWorld);
+        trackEvent("ai_question_generated", {
+          world_slug: genWorld,
+          programming_language: genWorldObj?.name ?? genWorld,
+          difficulty: genDifficulty,
+          feature_name: genCategory,
+          success: true,
+        });
         setDraft(res.draft);
         setDraftCode(
           res.draft.mission.type === "coding_challenge"
@@ -334,6 +354,17 @@ export function AITutorWorkspace({
       if (!res.ok || !res.challenge) {
         setBossError(res.error ?? "Unable to generate adaptive boss.");
       } else {
+        if (!trackedBossStartsRef.current.has(res.challenge.challengeRunId)) {
+          trackedBossStartsRef.current.add(res.challenge.challengeRunId);
+          const bossWorldObj = getWorldBySlug(bossWorld);
+          trackEvent("adaptive_boss_started", {
+            world_slug: bossWorld,
+            programming_language: bossWorldObj?.name ?? bossWorld,
+            difficulty: res.challenge.difficulty ?? bossDifficulty,
+            feature_name: bossMode,
+            success: true,
+          });
+        }
         setBossChallenge(res.challenge);
         setBossCode(
           res.challenge.mission.type === "coding_challenge"
@@ -363,6 +394,21 @@ export function AITutorWorkspace({
         setBossError(res.error ?? "Could not score Adaptive Boss submission.");
       } else {
         setBossReport(res.report);
+        if (
+          res.report.passed &&
+          !res.report.duplicateBlocked &&
+          !trackedBossCompletionsRef.current.has(bossChallenge.challengeRunId)
+        ) {
+          trackedBossCompletionsRef.current.add(bossChallenge.challengeRunId);
+          const bossWorldObj = getWorldBySlug(bossChallenge.worldSlug);
+          trackEvent("boss_challenge_completed", {
+            world_slug: bossChallenge.worldSlug,
+            programming_language: bossWorldObj?.name ?? bossChallenge.worldSlug,
+            difficulty: bossChallenge.difficulty,
+            feature_name: bossChallenge.focusMode,
+            success: true,
+          });
+        }
         if (res.persisted) {
           setRecentBosses((prev) => [
             {
@@ -395,20 +441,20 @@ export function AITutorWorkspace({
         initial={prefersReduced ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: prefersReduced ? 0 : 0.35 }}
-        className="card-surface rounded-3xl border border-white/12 p-6 sm:p-8"
+        className="card-surface border border-[var(--cv-border)] p-6 sm:p-8"
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cv-purple)]/25 bg-[var(--cv-purple-soft)] px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-purple)]">
                 <Bot className="h-3.5 w-3.5" />
                 CODEVERSE AI Studio
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-[11px] font-medium ${
                   providerStatus.configured
-                    ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                    : "border-purple-400/40 bg-purple-500/15 text-purple-200"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-[var(--cv-navy)]/20 bg-[var(--cv-navy-soft)] text-[var(--cv-navy)]"
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -417,24 +463,24 @@ export function AITutorWorkspace({
                   : "Curriculum-Grounded Fallback Mode"}
               </span>
             </div>
-            <h1 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+            <h1 className="mt-3 font-serif text-2xl font-normal tracking-tight text-[var(--cv-text)] sm:text-3xl">
               Personal Coding Tutor, Question Validator &amp; Adaptive Bosses
             </h1>
-            <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[var(--cv-muted)] sm:text-sm">
               {providerStatus.configurationHint}
             </p>
           </div>
 
           {learningProfile && (
-            <div className="shrink-0 rounded-2xl border border-white/10 bg-[#060b1d]/90 px-4 py-3 font-mono text-xs">
-              <p className="text-[10px] uppercase text-slate-400">
+            <div className="shrink-0 border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-4 py-3 font-mono text-xs">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
                 Active Learning Profile
               </p>
-              <p className="mt-1 font-bold text-cyan-300">
+              <p className="mt-1 font-bold text-[var(--cv-navy)]">
                 {learningProfile.overview.overallMasteryScore}% Mastery •{" "}
                 {learningProfile.difficultyReadiness.currentRecommendedStage}
               </p>
-              <p className="mt-0.5 text-[11px] text-purple-200">
+              <p className="mt-0.5 text-[11px] text-[var(--cv-purple)]">
                 Weak Queue: {learningProfile.weakConcepts.length} • Strong:{" "}
                 {learningProfile.strongConcepts.length}
               </p>
@@ -443,7 +489,7 @@ export function AITutorWorkspace({
         </div>
 
         {/* Studio Tabs */}
-        <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
+        <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--cv-border)] pt-5">
           {[
             { id: "tutor" as const, label: "AI Personal Tutor", icon: Bot },
             {
@@ -464,13 +510,17 @@ export function AITutorWorkspace({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-xs border px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                   active
-                    ? "border-cyan-400/60 bg-gradient-to-r from-purple-600/35 to-cyan-500/25 text-white shadow-[0_0_20px_-6px_rgba(34,211,238,0.5)]"
-                    : "border-white/10 bg-[#060b1d]/80 text-slate-300 hover:border-purple-400/40 hover:text-white"
+                    ? "border-[var(--cv-navy)] bg-[var(--cv-navy)] text-white"
+                    : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)] hover:border-[var(--cv-purple)]/40 hover:text-[var(--cv-text)]"
                 }`}
               >
-                <Icon className="h-4 w-4 text-cyan-300" />
+                <Icon
+                  className={`h-4 w-4 ${
+                    active ? "text-white" : "text-[var(--cv-purple)]"
+                  }`}
+                />
                 <span>{tab.label}</span>
               </button>
             );
@@ -479,8 +529,8 @@ export function AITutorWorkspace({
       </motion.section>
 
       {migration008Pending && (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+        <div className="mt-4 flex items-center gap-2 border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
           <span>
             Note: Run <code>supabase/migrations/008_ai_platform_tables.sql</code>{" "}
             in Supabase SQL Editor to persist question review drafts &amp; adaptive boss history cleanly.
@@ -492,19 +542,19 @@ export function AITutorWorkspace({
       {activeTab === "tutor" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Controls Column */}
-          <div className="card-surface space-y-4 rounded-3xl border border-white/12 p-5 lg:col-span-4">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+          <div className="card-surface space-y-4 border border-[var(--cv-border)] p-5 lg:col-span-4">
+            <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
               Tutor Context &amp; Mode
             </h2>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Coding World
               </label>
               <select
                 value={tutorWorld}
                 onChange={(e) => setTutorWorld(e.target.value as WorldSlug)}
-                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="mt-1.5 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
               >
                 {CODING_WORLDS_LIST.map((w) => (
                   <option key={w.slug} value={w.slug}>
@@ -515,13 +565,13 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Chapter Focus
               </label>
               <select
                 value={tutorChapter}
                 onChange={(e) => setTutorChapter(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                className="mt-1.5 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
               >
                 {[1, 2, 3, 4, 5].map((ch) => (
                   <option key={ch} value={ch}>
@@ -532,7 +582,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Teaching Mode
               </label>
               <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -541,10 +591,10 @@ export function AITutorWorkspace({
                     key={m.id}
                     type="button"
                     onClick={() => setTutorMode(m.id)}
-                    className={`cursor-pointer rounded-xl border px-2.5 py-2 text-left font-mono text-[11px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-xs border px-2.5 py-2 text-left font-mono text-[11px] font-semibold transition-colors ${
                       tutorMode === m.id
-                        ? "border-purple-400/60 bg-purple-500/20 text-purple-100"
-                        : "border-white/10 bg-[#060b1d] text-slate-300 hover:border-white/25"
+                        ? "border-[var(--cv-purple)] bg-[var(--cv-purple-soft)] text-[var(--cv-purple)]"
+                        : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:border-[var(--cv-border-strong)] hover:text-[var(--cv-text)]"
                     }`}
                   >
                     {m.label}
@@ -554,7 +604,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Tutor Action
               </label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -563,10 +613,10 @@ export function AITutorWorkspace({
                     key={it.id}
                     type="button"
                     onClick={() => setTutorIntent(it.id)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-medium ${
+                    className={`cursor-pointer rounded-xs border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                       tutorIntent === it.id
-                        ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-200"
-                        : "border-white/10 bg-[#060b1d] text-slate-300"
+                        ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] text-[var(--cv-navy)]"
+                        : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:text-[var(--cv-text)]"
                     }`}
                   >
                     {it.label}
@@ -576,7 +626,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Optional Code to Debug / Explain Line-by-Line
               </label>
               <textarea
@@ -584,26 +634,26 @@ export function AITutorWorkspace({
                 value={tutorCode}
                 onChange={(e) => setTutorCode(e.target.value)}
                 placeholder={`Paste ${selectedTutorWorldObj.name} code here...`}
-                className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#040714] p-3 font-mono text-xs text-cyan-200 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="mt-1.5 w-full border border-[#2D3548] bg-[#161B26] p-3 font-mono text-xs text-slate-100 placeholder:text-slate-400 focus:border-[var(--cv-purple)] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Conversation & Explanation Column */}
-          <div className="card-surface flex flex-col justify-between rounded-3xl border border-white/12 p-5 lg:col-span-8">
+          <div className="card-surface flex flex-col justify-between border border-[var(--cv-border)] p-5 lg:col-span-8">
             <div className="space-y-4">
               {conversation.length > 0 && (
-                <div className="max-h-56 space-y-2 overflow-y-auto rounded-2xl border border-white/8 bg-[#050816]/85 p-3">
+                <div className="max-h-56 space-y-2 overflow-y-auto border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-3">
                   {conversation.map((msg, idx) => (
                     <div
                       key={idx}
-                      className={`rounded-xl px-3 py-2 text-xs ${
+                      className={`rounded-lg px-3 py-2 text-xs ${
                         msg.role === "student"
-                          ? "ml-6 border border-cyan-400/25 bg-cyan-500/10 text-cyan-100"
-                          : "mr-6 border border-purple-400/25 bg-purple-500/10 text-slate-200"
+                          ? "ml-6 border border-[var(--cv-navy)]/20 bg-[var(--cv-surface)] text-[var(--cv-text)]"
+                          : "mr-6 border border-[var(--cv-purple)]/25 bg-[var(--cv-purple-soft)] text-[var(--cv-text)]"
                       }`}
                     >
-                      <span className="font-mono text-[10px] font-bold uppercase opacity-75">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--cv-muted)]">
                         {msg.role === "student" ? "You" : "AI Tutor"}:
                       </span>{" "}
                       {msg.content}
@@ -613,23 +663,23 @@ export function AITutorWorkspace({
               )}
 
               {tutorError && (
-                <div className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+                <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
                   {tutorError}
                 </div>
               )}
 
               {tutorReply ? (
-                <div className="space-y-4 rounded-2xl border border-cyan-400/25 bg-[#060b1d]/90 p-5">
+                <div className="space-y-4 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--cv-purple)]">
                         {tutorReply.personalizationNote}
                       </span>
-                      <h3 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+                      <h3 className="mt-1 font-serif text-lg font-normal text-[var(--cv-text)]">
                         {tutorReply.headline}
                       </h3>
                     </div>
-                    <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] text-cyan-200">
+                    <span className="rounded-full border border-[var(--cv-navy)]/20 bg-[var(--cv-surface)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--cv-navy)]">
                       {tutorReply.source === "live-ai"
                         ? "Live AI"
                         : "Verified Curriculum Tutor"}
@@ -637,23 +687,23 @@ export function AITutorWorkspace({
                   </div>
 
                   {tutorReply.fallbackNotice && (
-                    <p className="rounded-lg border border-amber-400/25 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-200">
+                    <p className="rounded-xs border border-amber-200 bg-amber-50 px-3 py-1.5 font-mono text-[11px] text-amber-800">
                       {tutorReply.fallbackNotice}
                     </p>
                   )}
 
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-slate-200">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--cv-text)]">
                     {tutorReply.reply}
                   </p>
 
                   {tutorReply.hints && (
-                    <div className="space-y-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3">
+                    <div className="space-y-1.5 border border-amber-200 bg-amber-50 p-3">
                       {tutorReply.hints.map((h, i) => (
                         <p
                           key={i}
-                          className="flex items-start gap-2 text-xs text-amber-100"
+                          className="flex items-start gap-2 text-xs text-amber-900"
                         >
-                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
                           <span>{h}</span>
                         </p>
                       ))}
@@ -662,20 +712,20 @@ export function AITutorWorkspace({
 
                   {tutorReply.diagnostics && tutorReply.diagnostics.length > 0 && (
                     <div className="space-y-2">
-                      <p className="font-mono text-[11px] font-bold uppercase text-rose-300">
+                      <p className="font-mono text-[11px] font-bold uppercase text-rose-700">
                         Code Inspection Findings
                       </p>
                       {tutorReply.diagnostics.map((d, i) => (
                         <div
                           key={i}
-                          className="rounded-xl border border-rose-400/30 bg-rose-500/8 p-3 text-xs"
+                          className="border border-rose-200 bg-rose-50 p-3 text-xs"
                         >
-                          <p className="font-mono font-bold text-rose-200">
+                          <p className="font-mono font-bold text-rose-800">
                             {d.lineNumber ? `Line ${d.lineNumber}: ` : ""}
                             {d.issue}
                           </p>
-                          <p className="mt-1 text-slate-300">{d.whyItOccurs}</p>
-                          <p className="mt-1 text-emerald-200">
+                          <p className="mt-1 text-rose-900">{d.whyItOccurs}</p>
+                          <p className="mt-1 font-medium text-emerald-800">
                             Suggested Fix: {d.suggestedFix}
                           </p>
                         </div>
@@ -684,20 +734,20 @@ export function AITutorWorkspace({
                   )}
 
                   {tutorReply.lineByLineBreakdown && (
-                    <div className="rounded-xl border border-white/10 bg-[#040714] p-3.5">
-                      <p className="font-mono text-[11px] font-bold uppercase text-cyan-300">
+                    <div className="border border-[#2D3548] bg-[#161B26] p-3.5">
+                      <p className="font-mono text-[11px] font-bold uppercase text-indigo-300">
                         Line-by-Line Explanation
                       </p>
                       <div className="mt-2 space-y-1.5 font-mono text-xs">
                         {tutorReply.lineByLineBreakdown.slice(0, 8).map((line) => (
                           <div
                             key={line.lineNumber}
-                            className="grid gap-1 border-b border-white/5 pb-1.5 sm:grid-cols-12"
+                            className="grid gap-1 border-b border-white/10 pb-1.5 sm:grid-cols-12"
                           >
-                            <code className="truncate text-cyan-200 sm:col-span-5">
+                            <code className="truncate text-sky-200 sm:col-span-5">
                               {line.lineNumber}: {line.code}
                             </code>
-                            <span className="text-slate-400 sm:col-span-7">
+                            <span className="text-slate-300 sm:col-span-7">
                               → {line.explanation}
                             </span>
                           </div>
@@ -707,25 +757,25 @@ export function AITutorWorkspace({
                   )}
 
                   {tutorReply.codeExample && (
-                    <div className="rounded-xl border border-white/10 bg-[#040714] p-3.5">
-                      <p className="font-mono text-xs font-bold text-purple-200">
+                    <div className="border border-[#2D3548] bg-[#161B26] p-3.5">
+                      <p className="font-mono text-xs font-bold text-indigo-200">
                         Example: {tutorReply.codeExample.title}
                       </p>
-                      <pre className="mt-2 overflow-x-auto font-mono text-xs text-cyan-200">
+                      <pre className="mt-2 overflow-x-auto font-mono text-xs text-sky-200">
                         <code>{tutorReply.codeExample.code}</code>
                       </pre>
-                      <p className="mt-1.5 text-xs text-slate-400">
+                      <p className="mt-1.5 text-xs text-slate-300">
                         {tutorReply.codeExample.caption}
                       </p>
                     </div>
                   )}
 
                   {tutorReply.realWorldUses && (
-                    <div className="rounded-xl border border-purple-400/20 bg-purple-500/8 p-3">
-                      <p className="font-mono text-[11px] font-bold uppercase text-purple-200">
+                    <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-3.5">
+                      <p className="font-mono text-[11px] font-bold uppercase text-[var(--cv-purple)]">
                         Where Developers Apply This
                       </p>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-300">
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[var(--cv-text)]">
                         {tutorReply.realWorldUses.map((u) => (
                           <li key={u}>{u}</li>
                         ))}
@@ -734,11 +784,11 @@ export function AITutorWorkspace({
                   )}
 
                   {tutorReply.followUpQuestion && (
-                    <div className="rounded-xl border border-cyan-400/35 bg-[#050816] p-4">
-                      <p className="font-mono text-[11px] font-bold uppercase text-cyan-300">
+                    <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-4">
+                      <p className="font-mono text-[11px] font-bold uppercase text-[var(--cv-navy)]">
                         Check Your Understanding
                       </p>
-                      <p className="mt-1.5 whitespace-pre-line text-xs text-white sm:text-sm">
+                      <p className="mt-1.5 whitespace-pre-line text-xs text-[var(--cv-text)] sm:text-sm">
                         {tutorReply.followUpQuestion.prompt}
                       </p>
                       <div className="mt-3 grid gap-2">
@@ -750,10 +800,10 @@ export function AITutorWorkspace({
                               setCheckChoice(idx);
                               setCheckSubmitted(false);
                             }}
-                            className={`cursor-pointer rounded-xl border px-3 py-2 text-left text-xs ${
+                            className={`cursor-pointer rounded-xs border px-3 py-2 text-left text-xs transition-colors ${
                               checkChoice === idx
-                                ? "border-cyan-400 bg-cyan-500/15 text-white"
-                                : "border-white/10 bg-[#0a1026] text-slate-300"
+                                ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] font-semibold text-[var(--cv-text)]"
+                                : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-text)] hover:border-[var(--cv-border-strong)]"
                             }`}
                           >
                             {opt}
@@ -765,7 +815,7 @@ export function AITutorWorkspace({
                           type="button"
                           disabled={checkChoice === undefined}
                           onClick={() => setCheckSubmitted(true)}
-                          className="cursor-pointer rounded-xl border border-cyan-300/40 bg-cyan-500/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-cyan-100 disabled:opacity-50"
+                          className="cursor-pointer rounded-xs bg-[var(--cv-navy)] px-3.5 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:opacity-95 disabled:opacity-50"
                         >
                           Verify Answer
                         </button>
@@ -774,8 +824,8 @@ export function AITutorWorkspace({
                             className={`font-mono text-xs font-bold ${
                               checkChoice ===
                               tutorReply.followUpQuestion.correctIndex
-                                ? "text-emerald-300"
-                                : "text-amber-300"
+                                ? "text-emerald-700"
+                                : "text-amber-800"
                             }`}
                           >
                             {checkChoice ===
@@ -796,7 +846,7 @@ export function AITutorWorkspace({
                         key={s}
                         type="button"
                         onClick={() => void handleAskTutor(s)}
-                        className="cursor-pointer rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-cyan-200 hover:border-cyan-400/45"
+                        className="cursor-pointer rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--cv-navy)] transition-colors hover:border-[var(--cv-purple)]/50 hover:text-[var(--cv-purple)]"
                       >
                         {s}
                       </button>
@@ -804,12 +854,12 @@ export function AITutorWorkspace({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-[#060b1d]/80 p-8 text-center">
-                  <Sparkles className="mx-auto h-9 w-9 text-cyan-300" />
-                  <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+                <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-8 text-center">
+                  <Sparkles className="mx-auto h-8 w-8 text-[var(--cv-purple)]" />
+                  <h3 className="mt-3 font-serif text-lg font-normal text-[var(--cv-text)]">
                     Ask Your AI Personal Tutor
                   </h3>
-                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--cv-muted)]">
                     Choose your coding world, pick a teaching mode, and ask about loops, pointers, SQL joins, OOP, debugging, or test your understanding.
                   </p>
                 </div>
@@ -817,7 +867,7 @@ export function AITutorWorkspace({
             </div>
 
             {/* Prompt Bar */}
-            <div className="mt-5 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-2 border-t border-[var(--cv-border)] pt-4 sm:flex-row">
               <input
                 type="text"
                 value={tutorPrompt}
@@ -829,13 +879,13 @@ export function AITutorWorkspace({
                   }
                 }}
                 placeholder={`Ask anything about ${selectedTutorWorldObj.name}...`}
-                className="flex-1 rounded-xl border border-white/12 bg-[#060b1d] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                className="flex-1 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-4 py-2.5 text-sm text-[var(--cv-text)] placeholder:text-[var(--cv-muted)] focus:border-[var(--cv-purple)] focus:outline-none"
               />
               <button
                 type="button"
                 disabled={tutorLoading}
                 onClick={() => void handleAskTutor()}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:brightness-110 disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs bg-[var(--cv-navy)] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95 disabled:opacity-60"
               >
                 {tutorLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -852,24 +902,24 @@ export function AITutorWorkspace({
       {/* ==================== TAB 2: AI QUESTION GENERATOR ==================== */}
       {activeTab === "generator" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="card-surface space-y-4 rounded-3xl border border-white/12 p-5 lg:col-span-4">
+          <div className="card-surface space-y-4 border border-[var(--cv-border)] p-5 lg:col-span-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+              <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
                 Question Lab Controls
               </h2>
-              <span className="rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 font-mono text-[10px] text-purple-200">
+              <span className="rounded-full border border-[var(--cv-purple)]/25 bg-[var(--cv-purple-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--cv-purple)]">
                 Queue: {pendingDraftCount}
               </span>
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Target World
               </label>
               <select
                 value={genWorld}
                 onChange={(e) => setGenWorld(e.target.value as WorldSlug)}
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white"
+                className="mt-1 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
               >
                 {CODING_WORLDS_LIST.map((w) => (
                   <option key={w.slug} value={w.slug}>
@@ -880,7 +930,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Difficulty Stage
               </label>
               <div className="mt-1 grid grid-cols-3 gap-1.5">
@@ -890,10 +940,10 @@ export function AITutorWorkspace({
                       key={d}
                       type="button"
                       onClick={() => setGenDifficulty(d)}
-                      className={`cursor-pointer rounded-xl border px-2 py-2 font-mono text-[11px] font-semibold ${
+                      className={`cursor-pointer rounded-xs border px-2 py-2 font-mono text-[11px] font-semibold transition-colors ${
                         genDifficulty === d
-                          ? "border-cyan-400 bg-cyan-500/15 text-cyan-200"
-                          : "border-white/10 bg-[#060b1d] text-slate-300"
+                          ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] text-[var(--cv-navy)]"
+                          : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:text-[var(--cv-text)]"
                       }`}
                     >
                       {d}
@@ -904,7 +954,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Question Type (All 8 Supported)
               </label>
               <select
@@ -912,7 +962,7 @@ export function AITutorWorkspace({
                 onChange={(e) =>
                   setGenCategory(e.target.value as GeneratorQuestionCategory)
                 }
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white"
+                className="mt-1 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
               >
                 {GENERATOR_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -923,7 +973,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Topic Override (Optional)
               </label>
               <input
@@ -931,7 +981,7 @@ export function AITutorWorkspace({
                 value={genTopic}
                 onChange={(e) => setGenTopic(e.target.value)}
                 placeholder="e.g. Loops, JOIN, Recursion..."
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white placeholder:text-slate-500"
+                className="mt-1 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] placeholder:text-[var(--cv-muted)] focus:border-[var(--cv-purple)] focus:outline-none"
               />
             </div>
 
@@ -939,7 +989,7 @@ export function AITutorWorkspace({
               type="button"
               disabled={genLoading}
               onClick={() => void handleGenerateDraft()}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-60"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-[var(--cv-navy)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95 disabled:opacity-60"
             >
               {genLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -950,21 +1000,21 @@ export function AITutorWorkspace({
             </button>
           </div>
 
-          <div className="card-surface rounded-3xl border border-white/12 p-5 lg:col-span-8">
+          <div className="card-surface border border-[var(--cv-border)] p-5 lg:col-span-8">
             {genError && (
-              <div className="mb-4 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+              <div className="mb-4 border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
                 {genError}
               </div>
             )}
 
             {draft ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cv-border)] pb-3">
                   <div>
-                    <span className="font-mono text-[11px] font-bold uppercase text-cyan-300">
+                    <span className="font-mono text-[11px] font-semibold uppercase text-[var(--cv-purple)]">
                       {draft.worldName} • {draft.difficulty} • {draft.topic}
                     </span>
-                    <h3 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+                    <h3 className="mt-0.5 font-serif text-lg font-normal text-[var(--cv-text)]">
                       {draft.mission.title}
                     </h3>
                   </div>
@@ -972,8 +1022,8 @@ export function AITutorWorkspace({
                   <span
                     className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] font-bold ${
                       draft.validation.valid
-                        ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-200"
-                        : "border-rose-400/45 bg-rose-500/15 text-rose-200"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-rose-200 bg-rose-50 text-rose-800"
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -984,25 +1034,25 @@ export function AITutorWorkspace({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 font-mono text-[10px] sm:grid-cols-4">
-                  <div className="rounded-lg border border-white/10 bg-[#060b1d] px-2.5 py-1.5 text-emerald-200">
+                  <div className="rounded-xs border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
                     Duplicate Check:{" "}
                     {draft.validation.isDuplicateOfCurriculum ? "FAIL" : "PASS"}
                   </div>
-                  <div className="rounded-lg border border-white/10 bg-[#060b1d] px-2.5 py-1.5 text-emerald-200">
+                  <div className="rounded-xs border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
                     Ambiguity Check:{" "}
                     {draft.validation.isAmbiguous ? "FAIL" : "PASS"}
                   </div>
-                  <div className="rounded-lg border border-white/10 bg-[#060b1d] px-2.5 py-1.5 text-emerald-200">
+                  <div className="rounded-xs border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
                     Solution Verified:{" "}
                     {draft.validation.expectedPassVerified ? "PASS" : "FAIL"}
                   </div>
-                  <div className="rounded-lg border border-white/10 bg-[#060b1d] px-2.5 py-1.5 text-emerald-200">
+                  <div className="rounded-xs border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-emerald-800">
                     Distractor Rejected:{" "}
                     {draft.validation.distractorFailVerified ? "PASS" : "FAIL"}
                   </div>
                 </div>
 
-                <p className="text-sm leading-relaxed text-slate-200">
+                <p className="text-sm leading-relaxed text-[var(--cv-text)]">
                   {draft.mission.prompt}
                 </p>
 
@@ -1010,7 +1060,7 @@ export function AITutorWorkspace({
                   draft.mission.type === "predict_output") && (
                   <>
                     {draft.mission.codeSnippet && (
-                      <pre className="overflow-x-auto rounded-xl border border-white/10 bg-[#040714] p-3.5 font-mono text-xs text-cyan-200">
+                      <pre className="overflow-x-auto border border-[#2D3548] bg-[#161B26] p-3.5 font-mono text-xs text-sky-200">
                         <code>{draft.mission.codeSnippet}</code>
                       </pre>
                     )}
@@ -1023,10 +1073,10 @@ export function AITutorWorkspace({
                             setDraftOpt(idx);
                             setDraftEval(null);
                           }}
-                          className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs ${
+                          className={`cursor-pointer rounded-xs border px-3.5 py-2.5 text-left font-mono text-xs transition-colors ${
                             draftOpt === idx
-                              ? "border-cyan-400 bg-cyan-500/15 text-white"
-                              : "border-white/10 bg-[#060b1d] text-slate-300"
+                              ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] font-semibold text-[var(--cv-text)]"
+                              : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-text)] hover:border-[var(--cv-border-strong)]"
                           }`}
                         >
                           {opt}
@@ -1038,7 +1088,7 @@ export function AITutorWorkspace({
 
                 {draft.mission.type === "find_error" && (
                   <div className="space-y-3">
-                    <div className="rounded-xl border border-white/10 bg-[#040714] p-3 font-mono text-xs">
+                    <div className="border border-[#2D3548] bg-[#161B26] p-3 font-mono text-xs">
                       {draft.mission.codeLines.map((ln, idx) => (
                         <button
                           key={idx}
@@ -1049,8 +1099,8 @@ export function AITutorWorkspace({
                           }}
                           className={`block w-full cursor-pointer rounded px-2 py-1 text-left ${
                             draftLine === idx + 1
-                              ? "bg-amber-500/20 text-amber-200"
-                              : "text-cyan-200 hover:bg-white/5"
+                              ? "bg-amber-400/25 text-amber-200"
+                              : "text-sky-200 hover:bg-white/5"
                           }`}
                         >
                           {idx + 1}: {ln}
@@ -1066,10 +1116,10 @@ export function AITutorWorkspace({
                             setDraftFix(idx);
                             setDraftEval(null);
                           }}
-                          className={`cursor-pointer rounded-xl border px-3 py-2 text-left font-mono text-xs ${
+                          className={`cursor-pointer rounded-xs border px-3 py-2 text-left font-mono text-xs transition-colors ${
                             draftFix === idx
-                              ? "border-cyan-400 bg-cyan-500/15 text-white"
-                              : "border-white/10 bg-[#060b1d] text-slate-300"
+                              ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] font-semibold text-[var(--cv-text)]"
+                              : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-text)] hover:border-[var(--cv-border-strong)]"
                           }`}
                         >
                           {fx}
@@ -1081,7 +1131,7 @@ export function AITutorWorkspace({
 
                 {draft.mission.type === "complete_code" && (
                   <div className="space-y-3">
-                    <pre className="rounded-xl border border-white/10 bg-[#040714] p-3 font-mono text-xs text-cyan-200">
+                    <pre className="border border-[#2D3548] bg-[#161B26] p-3 font-mono text-xs text-sky-200">
                       <code>{draft.mission.codeTemplate}</code>
                     </pre>
                     <input
@@ -1092,7 +1142,7 @@ export function AITutorWorkspace({
                         setDraftEval(null);
                       }}
                       placeholder="Enter missing keyword for {{b1}}..."
-                      className="w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 font-mono text-xs text-white"
+                      className="w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 font-mono text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
                     />
                   </div>
                 )}
@@ -1111,50 +1161,50 @@ export function AITutorWorkspace({
 
                 {draftEval && (
                   <div
-                    className={`rounded-xl border p-3.5 text-xs ${
+                    className={`border p-3.5 text-xs ${
                       draftEval.isCorrect
-                        ? "border-emerald-400/40 bg-emerald-500/12 text-emerald-100"
-                        : "border-rose-400/40 bg-rose-500/12 text-rose-100"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : "border-rose-200 bg-rose-50 text-rose-900"
                     }`}
                   >
                     <p className="font-bold">{draftEval.headline}</p>
                     <p className="mt-1">{draftEval.feedback}</p>
-                    <p className="mt-1.5 text-slate-300">
+                    <p className="mt-1.5 text-[var(--cv-muted)]">
                       Explanation: {draftEval.explanation}
                     </p>
                   </div>
                 )}
 
                 {reviewSubmittedMsg && (
-                  <p className="rounded-xl border border-cyan-400/35 bg-cyan-500/12 px-3.5 py-2.5 text-xs text-cyan-200">
+                  <p className="border border-[var(--cv-navy)]/20 bg-[var(--cv-navy-soft)] px-3.5 py-2.5 text-xs text-[var(--cv-navy)]">
                     {reviewSubmittedMsg}
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-3 border-t border-white/10 pt-3">
+                <div className="flex flex-wrap gap-3 border-t border-[var(--cv-border)] pt-3">
                   <button
                     type="button"
                     onClick={() => void handleCheckDraftAnswer()}
-                    className="cursor-pointer rounded-xl border border-cyan-400/45 bg-cyan-500/20 px-4 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/30"
+                    className="cursor-pointer rounded-xs bg-[var(--cv-navy)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:opacity-95"
                   >
                     Test Draft Answer Safely
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleSubmitDraftReview()}
-                    className="cursor-pointer rounded-xl border border-purple-400/40 bg-purple-500/15 px-4 py-2 text-xs font-semibold text-purple-100 hover:bg-purple-500/25"
+                    className="cursor-pointer rounded-xs border border-[var(--cv-purple)]/35 bg-[var(--cv-purple-soft)] px-4 py-2 text-xs font-semibold text-[var(--cv-purple)] transition-colors hover:bg-[var(--cv-purple)] hover:text-white"
                   >
                     Submit to Curriculum Review Queue
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-[#060b1d]/80 p-8 text-center">
-                <Terminal className="mx-auto h-9 w-9 text-purple-300" />
-                <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-8 text-center">
+                <Terminal className="mx-auto h-8 w-8 text-[var(--cv-purple)]" />
+                <h3 className="mt-3 font-serif text-lg font-normal text-[var(--cv-text)]">
                   Validated AI Question Generator
                 </h3>
-                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--cv-muted)]">
                   Every generated draft passes duplicate, ambiguity, and safe-evaluator verification before appearing here and never auto-publishes into the permanent curriculum.
                 </p>
               </div>
@@ -1166,13 +1216,13 @@ export function AITutorWorkspace({
       {/* ==================== TAB 3: ADAPTIVE BOSS ARENA ==================== */}
       {activeTab === "boss" && (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="card-surface space-y-4 rounded-3xl border border-white/12 p-5 lg:col-span-4">
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+          <div className="card-surface space-y-4 border border-[var(--cv-border)] p-5 lg:col-span-4">
+            <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
               Tailor Boss Encounter
             </h2>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Boss Focus Mode
               </label>
               <div className="mt-1.5 grid gap-1.5">
@@ -1191,10 +1241,10 @@ export function AITutorWorkspace({
                     key={m.id}
                     type="button"
                     onClick={() => setBossMode(m.id)}
-                    className={`cursor-pointer rounded-xl border px-3 py-2 text-left font-mono text-xs font-semibold ${
+                    className={`cursor-pointer rounded-xs border px-3 py-2 text-left font-mono text-xs font-semibold transition-colors ${
                       bossMode === m.id
-                        ? "border-amber-400/60 bg-amber-500/15 text-amber-100"
-                        : "border-white/10 bg-[#060b1d] text-slate-300"
+                        ? "border-amber-300 bg-amber-50 text-amber-900"
+                        : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:text-[var(--cv-text)]"
                     }`}
                   >
                     {m.label}
@@ -1204,13 +1254,13 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 World
               </label>
               <select
                 value={bossWorld}
                 onChange={(e) => setBossWorld(e.target.value as WorldSlug)}
-                className="mt-1 w-full rounded-xl border border-white/12 bg-[#060b1d] px-3 py-2 text-xs text-white"
+                className="mt-1 w-full rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)] focus:border-[var(--cv-purple)] focus:outline-none"
               >
                 {CODING_WORLDS_LIST.map((w) => (
                   <option key={w.slug} value={w.slug}>
@@ -1221,7 +1271,7 @@ export function AITutorWorkspace({
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase text-slate-400">
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                 Difficulty Tier
               </label>
               <div className="mt-1 grid grid-cols-3 gap-1.5">
@@ -1231,10 +1281,10 @@ export function AITutorWorkspace({
                       key={d}
                       type="button"
                       onClick={() => setBossDifficulty(d)}
-                      className={`cursor-pointer rounded-xl border px-2 py-2 font-mono text-[11px] font-semibold ${
+                      className={`cursor-pointer rounded-xs border px-2 py-2 font-mono text-[11px] font-semibold transition-colors ${
                         bossDifficulty === d
-                          ? "border-cyan-400 bg-cyan-500/15 text-cyan-200"
-                          : "border-white/10 bg-[#060b1d] text-slate-300"
+                          ? "border-[var(--cv-navy)] bg-[var(--cv-navy-soft)] text-[var(--cv-navy)]"
+                          : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)] hover:text-[var(--cv-text)]"
                       }`}
                     >
                       {d}
@@ -1248,7 +1298,7 @@ export function AITutorWorkspace({
               type="button"
               disabled={bossLoading}
               onClick={() => void handleGenerateBoss()}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-amber-300/45 bg-gradient-to-r from-amber-500 via-orange-500 to-purple-600 px-4 py-2.5 text-xs font-bold text-white hover:brightness-110 disabled:opacity-60"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-[var(--cv-purple)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95 disabled:opacity-60"
             >
               {bossLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1259,23 +1309,23 @@ export function AITutorWorkspace({
             </button>
 
             {recentBosses.length > 0 && (
-              <div className="border-t border-white/10 pt-3">
-                <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
+              <div className="border-t border-[var(--cv-border)] pt-3">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--cv-muted)]">
                   Recent Adaptive Boss Runs
                 </p>
                 <div className="mt-2 space-y-1.5">
                   {recentBosses.slice(0, 4).map((b) => (
                     <div
                       key={b.id}
-                      className="flex items-center justify-between rounded-lg border border-white/8 bg-[#060b1d] px-2.5 py-1.5 font-mono text-[11px]"
+                      className="flex items-center justify-between rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-2.5 py-1.5 font-mono text-[11px]"
                     >
-                      <span className="truncate text-slate-200">
+                      <span className="truncate text-[var(--cv-text)]">
                         {b.world_slug} ({b.difficulty})
                       </span>
                       <span
-                        className={
-                          b.passed ? "text-emerald-300" : "text-rose-300"
-                        }
+                        className={`font-semibold ${
+                          b.passed ? "text-emerald-700" : "text-rose-700"
+                        }`}
                       >
                         {b.score}/100
                       </span>
@@ -1286,30 +1336,30 @@ export function AITutorWorkspace({
             )}
           </div>
 
-          <div className="card-surface rounded-3xl border border-white/12 p-5 lg:col-span-8">
+          <div className="card-surface border border-[var(--cv-border)] p-5 lg:col-span-8">
             {bossError && (
-              <div className="mb-4 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+              <div className="mb-4 border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
                 {bossError}
               </div>
             )}
 
             {bossChallenge ? (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-[#1c1033] to-[#0a1430] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border border-amber-200 bg-amber-50/70 p-4">
                   <div>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800">
                       {bossChallenge.bossTitle}
                     </span>
-                    <h3 className="mt-0.5 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+                    <h3 className="mt-0.5 font-serif text-xl font-normal text-[var(--cv-text)]">
                       {bossChallenge.bossName}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-300">
+                    <p className="mt-1 text-xs text-[var(--cv-muted)]">
                       {bossChallenge.selectionRationale}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 font-mono text-xs text-cyan-200">
-                    <Clock className="h-4 w-4 text-cyan-300" />
+                  <div className="flex items-center gap-2 rounded-xs border border-amber-200 bg-[var(--cv-surface)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--cv-navy)]">
+                    <Clock className="h-4 w-4 text-[var(--cv-purple)]" />
                     <span>{bossElapsedSec}s</span>
                   </div>
                 </div>
@@ -1319,7 +1369,7 @@ export function AITutorWorkspace({
                     {bossChallenge.conceptsCombined.map((c) => (
                       <span
                         key={c}
-                        className="rounded-lg border border-purple-400/35 bg-purple-500/15 px-2.5 py-1 font-mono text-[11px] text-purple-200"
+                        className="rounded-xs border border-[var(--cv-purple)]/25 bg-[var(--cv-purple-soft)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--cv-purple)]"
                       >
                         {c}
                       </span>
@@ -1329,24 +1379,24 @@ export function AITutorWorkspace({
                     <button
                       type="button"
                       onClick={() => setBossHintsUsed((h) => Math.min(3, h + 1))}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-200"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-xs font-medium text-amber-900 hover:bg-amber-100"
                     >
-                      <Lightbulb className="h-3.5 w-3.5" />
+                      <Lightbulb className="h-3.5 w-3.5 text-amber-700" />
                       Unlock Boss Hint ({bossHintsUsed}/3)
                     </button>
                   )}
                 </div>
 
-                <p className="text-sm text-slate-200">
+                <p className="text-sm leading-relaxed text-[var(--cv-text)]">
                   {bossChallenge.mission.prompt}
                 </p>
 
                 {bossHintsUsed > 0 && (
-                  <div className="space-y-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 p-3">
+                  <div className="space-y-1.5 border border-amber-200 bg-amber-50 p-3">
                     {bossChallenge.progressiveHints
                       .slice(0, bossHintsUsed)
                       .map((h, i) => (
-                        <p key={i} className="text-xs text-amber-100">
+                        <p key={i} className="text-xs text-amber-900">
                           {h}
                         </p>
                       ))}
@@ -1367,7 +1417,7 @@ export function AITutorWorkspace({
                     type="button"
                     disabled={bossLoading || Boolean(bossReport?.duplicateBlocked)}
                     onClick={() => void handleStrikeBoss()}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xs bg-[var(--cv-navy)] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:opacity-95 disabled:opacity-50"
                   >
                     {bossLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -1380,18 +1430,18 @@ export function AITutorWorkspace({
 
                 {bossReport && (
                   <div
-                    className={`space-y-2 rounded-2xl border p-4 text-xs ${
+                    className={`space-y-2 border p-4 text-xs ${
                       bossReport.passed
-                        ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-100"
-                        : "border-rose-400/40 bg-rose-500/10 text-rose-100"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : "border-rose-200 bg-rose-50 text-rose-900"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1.5 font-mono text-sm font-bold">
                         {bossReport.passed ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700" />
                         ) : (
-                          <XCircle className="h-4 w-4 text-rose-300" />
+                          <XCircle className="h-4 w-4 text-rose-700" />
                         )}
                         Score: {bossReport.score}/100
                       </span>
@@ -1400,27 +1450,27 @@ export function AITutorWorkspace({
                       </span>
                     </div>
                     <p>{bossReport.performanceSummary}</p>
-                    <p className="text-slate-200">
+                    <p className="text-[var(--cv-text)]">
                       <strong>Post-Challenge Explanation: </strong>
                       {bossReport.postChallengeExplanation}
                     </p>
-                    <p className="text-cyan-200">
+                    <p className="text-[var(--cv-navy)]">
                       <strong>Next Step: </strong>
                       {bossReport.nextStepAdvice}
                     </p>
-                    <p className="font-mono text-[10px] text-slate-400">
+                    <p className="font-mono text-[10px] text-[var(--cv-muted)]">
                       {bossReport.rewardsNote}
                     </p>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="rounded-2xl border border-white/10 bg-[#060b1d]/80 p-8 text-center">
-                <Swords className="mx-auto h-9 w-9 text-amber-300" />
-                <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-8 text-center">
+                <Swords className="mx-auto h-8 w-8 text-[var(--cv-purple)]" />
+                <h3 className="mt-3 font-serif text-lg font-normal text-[var(--cv-text)]">
                   Personalized Adaptive Boss Arena
                 </h3>
-                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--cv-muted)]">
                   Summon a verified challenge tailored to combine your weak topics or push your strongest world forward, complete with progressive hints and post-battle analysis.
                 </p>
               </div>

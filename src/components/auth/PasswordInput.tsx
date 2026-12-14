@@ -32,7 +32,7 @@ export function PasswordInput({
     <div>
       <label
         htmlFor={id}
-        className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+        className="block text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
       >
         {label}
       </label>
@@ -47,10 +47,10 @@ export function PasswordInput({
           placeholder={placeholder}
           disabled={disabled}
           aria-invalid={Boolean(error)}
-          className={`w-full rounded-xl border bg-[#060b1d]/90 px-4 py-3 pr-11 text-sm text-white placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 disabled:opacity-60 ${
+          className={`w-full rounded-xs border bg-[var(--cv-surface)] px-4 py-3 pr-11 text-sm text-[var(--cv-text)] placeholder:text-[var(--cv-muted)]/60 transition-colors focus:outline-none disabled:opacity-60 ${
             error
-              ? "border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/25"
-              : "border-white/12 focus:border-cyan-400/70 focus:ring-cyan-400/20"
+              ? "border-rose-400 focus:border-rose-500"
+              : "border-[var(--cv-border-strong)] focus:border-[var(--cv-rose)]"
           }`}
         />
         <button
@@ -58,13 +58,13 @@ export function PasswordInput({
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? `Hide ${label}` : `Show ${label}`}
           disabled={disabled}
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+          className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-[var(--cv-muted)] transition-colors hover:text-[var(--cv-rose)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cv-rose)]"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
       {error && (
-        <p className="mt-1.5 text-xs font-medium text-rose-300">{error}</p>
+        <p className="mt-1.5 text-xs font-medium text-rose-700">{error}</p>
       )}
     </div>
   );

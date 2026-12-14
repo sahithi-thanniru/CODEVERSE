@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Coins, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GamingAvatar } from "@/components/ui/GamingAvatar";
 
@@ -22,8 +23,8 @@ interface HeaderWalletBadgeProps {
 }
 
 /**
- * Displays the authenticated hero's live XP and Coin counters inside AppHeader.
- * Initializes strictly from server-fetched DB values and updates smoothly when
+ * Displays the authenticated learner's live XP and Coin counters inside AppHeader.
+ * Initializes strictly from server-fetched DB values and updates cleanly when
  * a server-confirmed reward event fires.
  */
 export function HeaderWalletBadge({
@@ -88,49 +89,53 @@ export function HeaderWalletBadge({
   }, []);
 
   return (
-    <div className="hidden items-center gap-2.5 rounded-xl border border-white/10 bg-[#0b1128]/90 px-3 py-1.5 sm:flex">
+    <Link
+      href="/dashboard"
+      title="View Learner Profile & Dashboard"
+      className="hidden items-center gap-2 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] py-1 pl-1.5 pr-3 transition-colors hover:border-[var(--cv-rose)] sm:flex"
+    >
       <GamingAvatar
         avatarId={avatar}
         completedLevels={completedLevels}
         size="sm"
         className="h-7 w-7"
       />
-      <span className="font-mono text-xs font-semibold text-cyan-200">
-        @{username || "hero"}
+      <span className="text-xs font-medium text-[var(--cv-text)]">
+        @{username || "learner"}
       </span>
-      <span className="text-white/15">|</span>
+      <span className="text-[var(--cv-border-strong)]">|</span>
       <motion.span
         animate={
           pulseXp && !prefersReduced
-            ? { scale: [1, 1.18, 1] }
+            ? { scale: [1, 1.12, 1] }
             : { scale: 1 }
         }
-        transition={{ duration: 0.45 }}
-        className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs transition-colors ${
+        transition={{ duration: 0.35 }}
+        className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
           pulseXp
-            ? "bg-purple-500/25 text-purple-200 shadow-[0_0_14px_rgba(168,85,247,0.6)]"
-            : "text-slate-200"
+            ? "bg-[var(--cv-rose)] text-white"
+            : "text-[var(--cv-rose)]"
         }`}
       >
-        <Sparkles className="h-3 w-3 text-purple-300" />
+        <Sparkles className="h-3 w-3" />
         {xp} XP
       </motion.span>
       <motion.span
         animate={
           pulseCoins && !prefersReduced
-            ? { scale: [1, 1.18, 1], y: [0, -3, 0] }
+            ? { scale: [1, 1.12, 1], y: [0, -1, 0] }
             : { scale: 1, y: 0 }
         }
-        transition={{ duration: 0.45 }}
-        className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs transition-colors ${
+        transition={{ duration: 0.35 }}
+        className={`inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors ${
           pulseCoins
-            ? "bg-amber-500/25 text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.6)]"
-            : "text-amber-200"
+            ? "bg-[var(--cv-sage)] text-white"
+            : "text-[var(--cv-sage)]"
         }`}
       >
-        <Coins className="h-3 w-3 text-amber-300" />
+        <Coins className="h-3 w-3" />
         {coins}
       </motion.span>
-    </div>
+    </Link>
   );
 }

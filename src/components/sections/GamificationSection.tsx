@@ -27,57 +27,55 @@ const FEATURE_ICONS: Record<GamificationFeature["iconName"], typeof Swords> = {
 const MILESTONE_RANKS = [
   { level: "LVL 01", label: "Initiate" },
   { level: "LVL 10", label: "Boss Gate I" },
-  { level: "LVL 25", label: "Code Vanguard" },
-  { level: "LVL 40", label: "Raid Architect" },
-  { level: "LVL 50", label: "Universe Champion" },
+  { level: "LVL 25", label: "Vanguard" },
+  { level: "LVL 40", label: "Architect" },
+  { level: "LVL 50", label: "Champion" },
 ];
 
 export function GamificationSection() {
   return (
-    <section id="gamification" className="relative py-20 sm:py-24 lg:py-28">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_85%_50%,rgba(34,211,238,0.1),transparent_70%)]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="gamification"
+      className="border-b border-[var(--cv-border)] bg-[var(--cv-ivory)] py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Rewards & Progression"
-          title="Built Like a True Progression RPG"
-          description="Every line of code powers your hero forward. Unlock milestones, conquer recurring boss raids, and collect rewards that celebrate real skill."
+          eyebrow="Challenges & Recognition"
+          title="Student Progress, Rewards & Milestones"
+          description="Every solved exercise advances your character, preserves your study streak, and unlocks milestone distinctions grounded in real mastery."
         />
 
-        {/* Milestone Rank Track HUD */}
+        {/* Milestone Rank Track */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45 }}
-          className="card-surface mt-12 rounded-2xl border border-white/10 p-5 sm:p-6"
+          transition={{ duration: 0.35 }}
+          className="mt-12 border border-[var(--cv-border)] bg-[var(--cv-surface)] p-5 sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-300">
-              Campaign Progression Track
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cv-border)] pb-3.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--cv-text)]">
+              Curriculum Milestone Track
             </span>
-            <span className="font-mono text-xs text-purple-200">
-              Boss Encounters at Levels 10 • 20 • 30 • 40 • 50
+            <span className="font-mono text-xs text-[var(--cv-rose)]">
+              Boss Challenges at Levels 10 • 20 • 30 • 40 • 50
             </span>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {MILESTONE_RANKS.map((rank, index) => (
               <div
                 key={rank.level}
-                className={`rounded-xl border px-3.5 py-3 ${
+                className={`border px-3.5 py-3 ${
                   index === MILESTONE_RANKS.length - 1
-                    ? "border-cyan-400/45 bg-gradient-to-br from-purple-500/20 to-cyan-500/20"
-                    : "border-white/10 bg-[#070b1c]/85"
+                    ? "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)]"
+                    : "border-[var(--cv-border)] bg-[var(--cv-ivory)]"
                 }`}
               >
-                <div className="font-mono text-[11px] font-bold text-cyan-300">
+                <div className="font-mono text-[11px] font-medium text-[var(--cv-sage)]">
                   {rank.level}
                 </div>
-                <div className="mt-1 font-[family-name:var(--font-space-grotesk)] text-sm font-semibold text-white">
+                <div className="mt-0.5 font-serif text-base font-normal text-[var(--cv-text)]">
                   {rank.label}
                 </div>
               </div>
@@ -85,58 +83,50 @@ export function GamificationSection() {
           </div>
         </motion.div>
 
-        {/* 6 Core Gamification Cards */}
+        {/* 6 Editorial Achievement & Challenge Cards */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {GAMIFICATION_FEATURES.map((feature, index) => {
             const Icon = FEATURE_ICONS[feature.iconName];
-            const isPurple = feature.accent === "purple";
+            const isRose = feature.accent === "purple";
 
             return (
               <motion.article
                 key={feature.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
-                className={`card-surface group rounded-2xl border border-white/10 p-6 transition-all duration-300 hover:-translate-y-1 ${
-                  isPurple
-                    ? "hover:border-purple-400/50 hover:shadow-[0_22px_55px_-22px_rgba(168,85,247,0.45)]"
-                    : "hover:border-cyan-400/50 hover:shadow-[0_22px_55px_-22px_rgba(34,211,238,0.45)]"
-                }`}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.3, delay: index * 0.03 }}
+                className="flex flex-col justify-between border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 transition-colors hover:border-[var(--cv-border-strong)]"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl border ${
-                      isPurple
-                        ? "border-purple-400/35 bg-purple-500/15 text-purple-300"
-                        : "border-cyan-400/35 bg-cyan-400/12 text-cyan-300"
-                    }`}
-                  >
-                    <Icon className="h-6 w-6" />
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center border ${
+                        isRose
+                          ? "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
+                          : "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-3 py-0.5 font-mono text-[11px] font-medium text-[var(--cv-muted)]">
+                      {feature.metric}
+                    </span>
                   </div>
-                  <span
-                    className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold ${
-                      isPurple
-                        ? "border-purple-400/30 bg-purple-500/10 text-purple-200"
-                        : "border-cyan-400/30 bg-cyan-400/10 text-cyan-200"
-                    }`}
-                  >
-                    {feature.metric}
-                  </span>
+
+                  <h3 className="mt-5 font-serif text-xl font-normal text-[var(--cv-text)]">
+                    {feature.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--cv-muted)]">
+                    {feature.description}
+                  </p>
                 </div>
 
-                <h3 className="mt-5 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
-                  {feature.title}
-                </h3>
-
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-300/90">
-                  {feature.description}
-                </p>
-
-                <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 font-mono text-xs text-slate-300">
+                <div className="mt-5 flex items-center gap-2 border-t border-[var(--cv-border)] pt-4 font-mono text-[11px] text-[var(--cv-muted)]">
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isPurple ? "bg-purple-400" : "bg-cyan-400"
+                    className={`h-1.5 w-1.5 ${
+                      isRose ? "bg-[var(--cv-rose)]" : "bg-[var(--cv-sage)]"
                     }`}
                   />
                   {feature.highlight}

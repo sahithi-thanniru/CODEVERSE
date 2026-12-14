@@ -657,14 +657,14 @@ export function VictoryThreeStarBanner({
 
   return (
     <div className="mt-6 flex flex-col items-center">
-      <div className="relative inline-flex items-center gap-3 overflow-hidden rounded-2xl border border-amber-400/30 bg-[#060b1e]/90 px-5 py-3">
+      <div className="relative inline-flex items-center gap-3 overflow-hidden border border-amber-200 bg-amber-50 px-5 py-3">
         {isFreshClear && !prefersReduced && (
           <motion.div
             aria-hidden="true"
             initial={{ x: "-130%" }}
             animate={{ x: "180%" }}
             transition={{ duration: 0.9, delay: 0.25, ease: "easeInOut" }}
-            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/25 to-transparent"
+            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-amber-300/35 to-transparent"
           />
         )}
 
@@ -675,10 +675,10 @@ export function VictoryThreeStarBanner({
               key={slot}
               className={`${slot === 2 ? "h-8 w-8 -translate-y-0.5" : "h-7 w-7"} ${
                 lit
-                  ? "fill-amber-300 text-amber-200 drop-shadow-[0_0_10px_rgba(251,191,36,0.85)]"
+                  ? "fill-amber-500 text-amber-600"
                   : alreadyCompleted
-                    ? "fill-amber-400/25 text-amber-300/45"
-                    : "text-slate-600"
+                    ? "fill-amber-200 text-amber-400"
+                    : "text-slate-300"
               }`}
             />
           );
@@ -686,11 +686,11 @@ export function VictoryThreeStarBanner({
       </div>
 
       {isFreshClear && activeStars >= 3 ? (
-        <p className="mt-2 font-mono text-xs font-bold tracking-[0.18em] text-amber-200">
+        <p className="mt-2 font-mono text-xs font-semibold tracking-[0.16em] text-amber-800">
           PERFECT LEVEL CLEAR! • +{activeStars} STARS
         </p>
       ) : alreadyCompleted ? (
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
           Level Already Completed • No Duplicate Rewards Awarded
         </p>
       ) : null}

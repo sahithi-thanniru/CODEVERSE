@@ -24,8 +24,8 @@ export const EVOLUTION_STAGES: EvolutionStageMeta[] = [
     minLevels: 0,
     appearanceSummary: "Standard starter outfit and clean base portrait.",
     perks: ["Base Hero Outfit", "Starter Emblem"],
-    badgeCls: "border-slate-400/40 bg-slate-500/15 text-slate-200",
-    accentHex: "#94A3B8",
+    badgeCls: "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)]",
+    accentHex: "#777777",
   },
   {
     id: "skilled",
@@ -35,8 +35,8 @@ export const EVOLUTION_STAGES: EvolutionStageMeta[] = [
     appearanceSummary:
       "Tactical shoulder trim, glowing comms visor flare, and upgraded outfit accents.",
     perks: ["Tactical Shoulder Trim", "Glowing Cyber Crest", "Holo Collar"],
-    badgeCls: "border-cyan-400/45 bg-cyan-500/15 text-cyan-200",
-    accentHex: "#22D3EE",
+    badgeCls: "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]",
+    accentHex: "#78968D",
   },
   {
     id: "elite",
@@ -46,8 +46,8 @@ export const EVOLUTION_STAGES: EvolutionStageMeta[] = [
     appearanceSummary:
       "Sculpted energy armor pauldrons, luminous chest reactor, and rune details.",
     perks: ["Circuit Armor Pauldrons", "Luminous Chest Core", "Rune Sigils"],
-    badgeCls: "border-indigo-400/55 bg-indigo-500/20 text-indigo-200",
-    accentHex: "#818CF8",
+    badgeCls: "border-stone-300 bg-stone-100 text-stone-800",
+    accentHex: "#292929",
   },
   {
     id: "master",
@@ -57,8 +57,8 @@ export const EVOLUTION_STAGES: EvolutionStageMeta[] = [
     appearanceSummary:
       "Orbiting holographic aura rings, radiant crest flares, and energy wisps.",
     perks: ["Orbiting Aura Halo", "Radiant Visor Surge", "Arcane Energy Wisps"],
-    badgeCls: "border-purple-400/60 bg-purple-500/20 text-purple-200",
-    accentHex: "#A855F7",
+    badgeCls: "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]",
+    accentHex: "#A77B83",
   },
   {
     id: "legendary",
@@ -72,8 +72,8 @@ export const EVOLUTION_STAGES: EvolutionStageMeta[] = [
       "Celestial Star Crown",
       "Rising Aura Particles",
     ],
-    badgeCls: "border-amber-300/75 bg-amber-500/20 text-amber-200",
-    accentHex: "#FBBF24",
+    badgeCls: "border-amber-300 bg-amber-50 text-amber-800",
+    accentHex: "#B45309",
   },
 ];
 

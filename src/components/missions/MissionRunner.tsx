@@ -55,6 +55,7 @@ const EvolutionCelebrationOverlay = dynamic(
   { ssr: false }
 );
 import { evaluateMissionAdaptiveFeedback } from "@/lib/ai/adaptive-engine";
+import { trackEvent } from "@/lib/analytics";
 import {
   getDeterministicMissionHint,
   type AIHintResponse,
@@ -126,7 +127,7 @@ function renderCompleteTemplate(
 ): ReactNode {
   const parts = mission.codeTemplate.split(/(___\d+___)/g);
   return (
-    <pre className="overflow-x-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#040714] p-4 font-mono text-xs sm:text-sm leading-8 text-slate-100">
+    <pre className="overflow-x-auto whitespace-pre-wrap border border-slate-800 bg-[#161B26] p-4 font-mono text-xs leading-8 text-slate-100 sm:text-sm">
       {parts.map((part, idx) => {
         const match = part.match(/^___(\d+)___$/);
         if (!match) return <span key={idx}>{part}</span>;
@@ -141,7 +142,7 @@ function renderCompleteTemplate(
             placeholder={blankMeta?.placeholder ?? "code"}
             disabled={disabled}
             aria-label={blankMeta?.label ?? `Blank ${blankId}`}
-            className="mx-1 inline-block w-28 sm:w-36 rounded-lg border border-cyan-400/50 bg-[#0b1330] px-2.5 py-0.5 text-center font-mono text-xs sm:text-sm font-semibold text-cyan-200 placeholder:text-slate-500 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+            className="mx-1 inline-block w-28 rounded-xs border border-[#A77B83]/60 bg-[#232939] px-2.5 py-0.5 text-center font-mono text-xs font-semibold text-white placeholder:text-slate-400 focus:border-[#78968D] focus:outline-none sm:w-36 sm:text-sm"
           />
         );
       })}
@@ -200,7 +201,31 @@ export function MissionRunner({
   const [showEvolutionOverlay, setShowEvolutionOverlay] = useState(false);
   const triggeredRewardKeyRef = useRef<string | null>(null);
   const triggeredEvolutionKeyRef = useRef<string | null>(null);
+  const startedLevelKeyRef = useRef<string | null>(null);
+  const completedLevelKeyRef = useRef<string | null>(null);
   const questionStartMsRef = useRef<number>(0);
+
+  // Track level start once per level entry (StrictMode & rerender safe)
+  useEffect(() => {
+    const levelKey = `${world.slug}:${level.levelNumber}`;
+    if (startedLevelKeyRef.current === levelKey) return;
+    startedLevelKeyRef.current = levelKey;
+    trackEvent("level_started", {
+      world_slug: world.slug,
+      programming_language: world.name,
+      difficulty: level.stage ?? world.difficulty,
+      level_number: level.levelNumber,
+      feature_name: level.assessmentType ?? "level",
+      success: true,
+    });
+  }, [
+    world.slug,
+    world.name,
+    world.difficulty,
+    level.levelNumber,
+    level.stage,
+    level.assessmentType,
+  ]);
 
   // Measure solve time strictly inside client lifecycle (safe for Next.js 16 prerendering)
   useEffect(() => {
@@ -405,6 +430,39 @@ export function MissionRunner({
       }
 
       const levelKey = `${world.slug}:${level.levelNumber}`;
+      if (
+        res.ok &&
+        res.persisted &&
+        !res.alreadyCompleted &&
+        completedLevelKeyRef.current !== levelKey
+      ) {
+        completedLevelKeyRef.current = levelKey;
+        trackEvent("level_completed", {
+          world_slug: world.slug,
+          programming_language: world.name,
+          difficulty: level.stage ?? world.difficulty,
+          level_number: level.levelNumber,
+          feature_name: res.assessmentType ?? level.assessmentType ?? "level",
+          success: true,
+        });
+
+        if (
+          res.assessmentType === "stage_boss" ||
+          Boolean(res.stageUnlocked)
+        ) {
+          trackEvent("stage_completed", {
+            world_slug: world.slug,
+            programming_language: world.name,
+            difficulty: level.stage ?? world.difficulty,
+            level_number: level.levelNumber,
+            feature_name: res.stageUnlocked
+              ? `unlocked_${res.stageUnlocked.toLowerCase()}`
+              : "stage_boss",
+            success: true,
+          });
+        }
+      }
+
       const earnedFreshServerStars =
         res.ok &&
         res.persisted &&
@@ -507,35 +565,30 @@ export function MissionRunner({
         )}
         <div className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center px-4 py-12 sm:px-6">
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            initial={{ opacity: 0, scale: 0.98, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-            className="card-surface relative w-full overflow-hidden rounded-3xl border border-cyan-400/40 p-7 text-center shadow-[0_32px_90px_-24px_rgba(34,211,238,0.45)] sm:p-10"
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="w-full border border-[var(--cv-border)] bg-[var(--cv-surface)] p-7 text-center sm:p-10"
           >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(34,211,238,0.22),transparent_55%),radial-gradient(circle_at_50%_85%,rgba(168,85,247,0.2),transparent_55%)]"
-          />
-
-          <div className="relative z-10">
+          <div>
             <motion.div
-              initial={{ rotate: -12, scale: 0.7 }}
+              initial={{ rotate: -6, scale: 0.85 }}
               animate={{ rotate: 0, scale: 1 }}
-              transition={{ type: "spring", stiffness: 220, damping: 14 }}
-              className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-300/45 bg-gradient-to-br from-purple-500/30 to-cyan-400/25 shadow-[0_0_40px_-6px_rgba(34,211,238,0.75)]"
+              transition={{ type: "spring", stiffness: 220, damping: 16 }}
+              className="mx-auto flex h-16 w-16 items-center justify-center border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
             >
-              <Trophy className="h-10 w-10 text-cyan-300" />
+              <Trophy className="h-8 w-8" />
             </motion.div>
 
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-200">
+            <span className="mt-5 inline-flex items-center gap-2 border border-emerald-200 bg-emerald-50 px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-emerald-800">
               <Swords className="h-3.5 w-3.5" />
               Boss Defeated: {level.bossName}
             </span>
 
-            <h1 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold text-white sm:text-4xl">
+            <h1 className="mt-4 font-serif text-3xl font-normal text-[var(--cv-text)] sm:text-4xl">
               Level {level.levelNumber} Cleared!
             </h1>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[var(--cv-muted)]">
               {level.title} • {world.name}
             </p>
 
@@ -549,36 +602,36 @@ export function MissionRunner({
             {/* Animated Rewards Row */}
             <div className="mt-7 grid grid-cols-3 gap-3">
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="rounded-2xl border border-purple-400/40 bg-[#070c22]/90 p-4 shadow-[0_0_24px_-10px_rgba(168,85,247,0.45)]"
+                transition={{ delay: 0.1 }}
+                className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] p-4"
               >
-                <Sparkles className="mx-auto h-5 w-5 text-purple-300" />
-                <p className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-purple-200">
+                <Sparkles className="mx-auto h-5 w-5 text-[var(--cv-rose)]" />
+                <p className="mt-2 font-serif text-2xl font-normal text-[var(--cv-rose)]">
                   +{claimResult.xpAwarded}
                 </p>
-                <p className="font-mono text-[11px] uppercase text-slate-400">
+                <p className="font-mono text-[11px] uppercase text-[var(--cv-muted)]">
                   {claimResult.alreadyCompleted ? "XP (Replayed)" : "XP Earned"}
                 </p>
                 {typeof claimResult.newTotalXp === "number" && (
-                  <p className="mt-1 font-mono text-[10px] text-purple-300/85">
+                  <p className="mt-1 font-mono text-[10px] text-[var(--cv-rose)]">
                     Total: {claimResult.newTotalXp} XP
                   </p>
                 )}
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-                className="rounded-2xl border border-amber-400/40 bg-[#070c22]/90 p-4 shadow-[0_0_24px_-10px_rgba(251,191,36,0.45)]"
+                transition={{ delay: 0.18 }}
+                className="border border-amber-200 bg-amber-50 p-4"
               >
-                <Coins className="mx-auto h-5 w-5 text-amber-300" />
-                <p className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-amber-200">
+                <Coins className="mx-auto h-5 w-5 text-amber-700" />
+                <p className="mt-2 font-serif text-2xl font-normal text-amber-800">
                   +{totalCoinsEarned}
                 </p>
-                <p className="font-mono text-[11px] uppercase text-slate-400">
+                <p className="font-mono text-[11px] uppercase text-amber-900/75">
                   {claimResult.alreadyCompleted
                     ? "Coins (Replayed)"
                     : claimResult.bonusCoins
@@ -586,23 +639,23 @@ export function MissionRunner({
                       : "Coins"}
                 </p>
                 {typeof claimResult.newTotalCoins === "number" && (
-                  <p className="mt-1 font-mono text-[10px] text-amber-200/85">
+                  <p className="mt-1 font-mono text-[10px] text-amber-800">
                     Wallet: {claimResult.newTotalCoins}
                   </p>
                 )}
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                className="rounded-2xl border border-amber-400/35 bg-[#070c22]/90 p-4"
+                transition={{ delay: 0.25 }}
+                className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4"
               >
-                <Star className="mx-auto h-5 w-5 fill-amber-300 text-amber-300" />
-                <p className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-amber-200">
+                <Star className="mx-auto h-5 w-5 fill-amber-500 text-amber-600" />
+                <p className="mt-2 font-serif text-2xl font-normal text-[var(--cv-text)]">
                   {claimResult.starsAwarded}/3
                 </p>
-                <p className="font-mono text-[11px] uppercase text-slate-400">
+                <p className="font-mono text-[11px] uppercase text-[var(--cv-muted)]">
                   Stars
                 </p>
               </motion.div>
@@ -613,8 +666,8 @@ export function MissionRunner({
               claimResult.evolutionUnlocked) && (
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 {claimResult.evolutionUnlocked && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/50 bg-purple-500/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-purple-200 shadow-[0_0_20px_-6px_rgba(168,85,247,0.65)]">
-                    <Crown className="h-4 w-4 text-amber-300" />
+                  <span className="inline-flex items-center gap-1.5 border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3.5 py-1.5 font-mono text-xs font-semibold text-[var(--cv-rose)]">
+                    <Crown className="h-4 w-4 text-amber-700" />
                     Hero Evolved:{" "}
                     {
                       getEvolutionStageById(
@@ -624,14 +677,14 @@ export function MissionRunner({
                   </span>
                 )}
                 {claimResult.milestoneBadge && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-amber-200">
-                    <Award className="h-4 w-4 text-amber-300" />
+                  <span className="inline-flex items-center gap-1.5 border border-amber-200 bg-amber-50 px-3.5 py-1.5 font-mono text-xs font-semibold text-amber-800">
+                    <Award className="h-4 w-4 text-amber-700" />
                     Badge Unlocked: {claimResult.milestoneBadge}
                   </span>
                 )}
                 {claimResult.stageUnlocked && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3.5 py-1.5 font-mono text-xs font-semibold text-emerald-200">
-                    <Unlock className="h-4 w-4 text-emerald-300" />
+                  <span className="inline-flex items-center gap-1.5 border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 font-mono text-xs font-semibold text-emerald-800">
+                    <Unlock className="h-4 w-4 text-emerald-700" />
                     Stage Unlocked: {claimResult.stageUnlocked}
                   </span>
                 )}
@@ -639,7 +692,7 @@ export function MissionRunner({
             )}
 
             {claimResult.guestMode && (
-              <p className="mt-5 rounded-xl border border-cyan-400/25 bg-cyan-500/10 px-4 py-2.5 text-xs text-cyan-200">
+              <p className="mt-5 border border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] px-4 py-2.5 text-xs text-[var(--cv-text)]">
                 Guest preview completed!{" "}
                 <Link href="/login" className="font-semibold underline">
                   Sign in
@@ -653,7 +706,7 @@ export function MissionRunner({
             )}
 
             {claimResult.migrationPending && (
-              <p className="mt-5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+              <p className="mt-5 border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
                 Run{" "}
                 <code>supabase/migrations/004_leaderboard_and_curriculum_upgrade.sql</code>{" "}
                 in Supabase SQL Editor to persist progress and stage bonuses.
@@ -664,7 +717,7 @@ export function MissionRunner({
               {nextLevelNumber && (
                 <Link
                   href={`/worlds/${world.slug}/level/${nextLevelNumber}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.6)] transition-all hover:brightness-110"
+                  className="inline-flex items-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)]"
                 >
                   <span>Next: Level {nextLevelNumber}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -673,7 +726,7 @@ export function MissionRunner({
 
               <Link
                 href={`/worlds/${world.slug}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0a1026] px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] hover:text-[var(--cv-rose)]"
               >
                 Back to {world.name} Map
               </Link>
@@ -695,21 +748,21 @@ export function MissionRunner({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/worlds/${world.slug}`}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#0b1128]/90 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-200"
+          className="inline-flex items-center gap-2 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3.5 py-2 text-xs font-medium text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] hover:text-[var(--cv-rose)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {world.name} • Level {level.levelNumber}
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-300">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--cv-muted)]">
           {level.assessmentType === "stage_boss" && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+            <span className="inline-flex items-center gap-1 border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
               <Crown className="h-3.5 w-3.5" />
               Stage Boss
             </span>
           )}
           {level.assessmentType === "chapter_test" && (
-            <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-bold text-purple-200">
+            <span className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--cv-rose)]">
               Chapter Test
             </span>
           )}
@@ -717,7 +770,7 @@ export function MissionRunner({
             <button
               type="button"
               onClick={() => setShowLesson((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/12 px-3 py-1 text-[11px] font-semibold text-cyan-200 transition-colors hover:bg-cyan-500/20 cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--cv-sage)] transition-colors hover:border-[var(--cv-rose)]"
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>{showLesson ? "Hide Lesson" : "Lesson & Examples"}</span>
@@ -729,11 +782,11 @@ export function MissionRunner({
             </button>
           )}
           {alreadyCompleted && (
-            <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] text-emerald-200">
+            <span className="border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] text-emerald-800">
               Completed
             </span>
           )}
-          <span className="rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-purple-200">
+          <span className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3 py-1 text-[var(--cv-rose)]">
             Question {missionIndex + 1} of {totalMissions}
           </span>
         </div>
@@ -742,42 +795,42 @@ export function MissionRunner({
       {/* Collapsible Interactive Lesson & Learning Objectives */}
       {level.lesson && showLesson && (
         <motion.section
-          initial={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 rounded-2xl border border-cyan-400/30 bg-[#081028]/95 p-5 sm:p-6"
+          className="mb-6 border border-[var(--cv-border)] bg-[var(--cv-surface)] p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-rose)]">
                 Interactive Lesson • {level.stage ?? "Beginner"} Stage
               </span>
-              <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+              <h2 className="mt-1 font-serif text-2xl font-normal text-[var(--cv-text)]">
                 {level.title}
               </h2>
             </div>
             {level.completionCriteria && (
-              <span className="rounded-lg border border-white/10 bg-black/25 px-3 py-1 font-mono text-[11px] text-slate-300">
+              <span className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-3 py-1 font-mono text-[11px] text-[var(--cv-muted)]">
                 {level.completionCriteria}
               </span>
             )}
           </div>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--cv-muted)]">
             {level.lesson.summary}
           </p>
 
           {level.learningObjectives && level.learningObjectives.length > 0 && (
             <div className="mt-4">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-purple-300">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-sage)]">
                 Learning Objectives
               </p>
               <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                 {level.learningObjectives.map((obj) => (
                   <li
                     key={obj}
-                    className="flex items-start gap-2 text-xs text-slate-300"
+                    className="flex items-start gap-2 text-xs text-[var(--cv-text)]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--cv-rose)]" />
                     <span>{obj}</span>
                   </li>
                 ))}
@@ -790,7 +843,7 @@ export function MissionRunner({
               {level.lesson.keyPoints.map((kp) => (
                 <span
                   key={kp}
-                  className="rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-xs text-cyan-100"
+                  className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-2.5 py-1 text-xs text-[var(--cv-text)]"
                 >
                   {kp}
                 </span>
@@ -803,15 +856,15 @@ export function MissionRunner({
               {level.lesson.examples.map((ex) => (
                 <div
                   key={ex.title}
-                  className="rounded-xl border border-white/10 bg-[#040714] p-3.5"
+                  className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-3.5"
                 >
-                  <p className="font-mono text-xs font-semibold text-purple-200">
+                  <p className="font-mono text-xs font-semibold text-[var(--cv-text)]">
                     {ex.title}
                   </p>
-                  <pre className="mt-2 overflow-x-auto font-mono text-xs text-cyan-200">
+                  <pre className="mt-2 overflow-x-auto border border-slate-800 bg-[#161B26] p-3 font-mono text-xs text-slate-100">
                     <code>{ex.code}</code>
                   </pre>
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-[var(--cv-muted)]">
                     {ex.explanation}
                   </p>
                 </div>
@@ -840,22 +893,22 @@ export function MissionRunner({
                 setConsecutiveMissesInSession(0);
                 setMissionIndex(idx);
               }}
-              className="space-y-1.5 text-left cursor-pointer"
+              className="cursor-pointer space-y-1.5 text-left"
             >
               <div
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-1.5 transition-all duration-300 ${
                   done
-                    ? "bg-emerald-400"
+                    ? "bg-emerald-600"
                     : active
                       ? m.isBoss
-                        ? "bg-gradient-to-r from-amber-400 to-purple-500"
-                        : "bg-gradient-to-r from-purple-500 to-cyan-400"
-                      : "bg-white/10"
+                        ? "bg-amber-600"
+                        : "bg-[var(--cv-rose)]"
+                      : "bg-[var(--cv-border)]"
                 }`}
               />
               <p
                 className={`hidden text-center font-mono text-[10px] uppercase tracking-wider sm:block ${
-                  active ? "text-cyan-200 font-bold" : "text-slate-400"
+                  active ? "font-bold text-[var(--cv-rose)]" : "text-[var(--cv-muted)]"
                 }`}
               >
                 {m.isBoss ? "Boss Battle" : `Question 0${idx + 1}`}
@@ -868,60 +921,60 @@ export function MissionRunner({
       {/* Boss Battle Banner */}
       {currentMission.isBoss && (
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-[#1d1136]/95 via-[#171234]/95 to-[#0b1835]/95 p-4 sm:p-5 shadow-[0_0_36px_-12px_rgba(251,191,36,0.4)]"
+          className="mb-6 border border-amber-200 bg-amber-50 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
+              <div className="flex h-10 w-10 items-center justify-center border border-amber-300 bg-[var(--cv-surface)] text-amber-800">
                 <Swords className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-300">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-800">
                   Level {level.levelNumber} Boss Encounter
                 </p>
-                <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+                <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
                   {currentMission.bossName ?? level.bossName} —{" "}
-                  <span className="text-sm font-medium text-purple-200">
+                  <span className="text-sm font-normal text-[var(--cv-rose)]">
                     {currentMission.bossTitle ?? level.bossTitle}
                   </span>
                 </h2>
               </div>
             </div>
 
-            <span className="font-mono text-xs font-bold text-amber-200">
+            <span className="font-mono text-xs font-semibold text-amber-900">
               BOSS HP: {bossHpPercent}%
             </span>
           </div>
 
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-black/40">
+          <div className="mt-3 h-2 overflow-hidden bg-amber-200/70">
             <motion.div
               animate={{ width: `${bossHpPercent}%` }}
               transition={{ duration: 0.5 }}
-              className="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-purple-500"
+              className="h-full bg-amber-700"
             />
           </div>
         </motion.div>
       )}
 
-      {/* Main Question Card keyed cleanly by currentMission.id */}
+      {/* Main Question Card */}
       <AnimatePresence mode="wait">
         <motion.section
           key={currentMission.id}
-          initial={{ opacity: 0, x: 16 }}
+          initial={{ opacity: 0, x: 10 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -16 }}
-          transition={{ duration: 0.22 }}
-          className="card-surface rounded-3xl border border-white/12 p-6 sm:p-8"
+          exit={{ opacity: 0, x: -10 }}
+          transition={{ duration: 0.2 }}
+          className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:p-8"
         >
           {/* Mission Header */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider ${
+              className={`inline-flex items-center gap-1.5 border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider ${
                 currentMission.isBoss
-                  ? "border-amber-400/35 bg-amber-500/12 text-amber-200"
-                  : "border-cyan-400/30 bg-cyan-400/10 text-cyan-200"
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
               }`}
             >
               {currentMission.isBoss ? (
@@ -937,28 +990,28 @@ export function MissionRunner({
                 <button
                   type="button"
                   onClick={handleRevealHint}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-200 transition-colors hover:bg-amber-500/20 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100"
                 >
                   <Lightbulb className="h-3.5 w-3.5" />
                   <span>Hint ({currentAttempt.revealedHints.length}/3)</span>
                 </button>
               )}
-              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-slate-300">
+              <span className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-2.5 py-1 font-mono text-xs text-[var(--cv-muted)]">
                 {currentMission.languageLabel}
               </span>
             </div>
           </div>
 
           {currentAttempt.revealedHints.length > 0 && (
-            <div className="mt-4 space-y-2 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3.5">
+            <div className="mt-4 space-y-2 border border-amber-200 bg-amber-50 p-3.5">
               {currentAttempt.revealedHints.map((h) => (
                 <p
                   key={h.tier}
-                  className="flex items-start gap-2 text-xs text-amber-100"
+                  className="flex items-start gap-2 text-xs text-amber-950"
                 >
-                  <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                  <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
                   <span>
-                    <strong className="font-mono text-amber-200">
+                    <strong className="font-mono text-amber-900">
                       Hint {h.tier}:
                     </strong>{" "}
                     {h.hint}
@@ -968,10 +1021,10 @@ export function MissionRunner({
             </div>
           )}
 
-          <h1 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white">
+          <h1 className="mt-4 font-serif text-2xl font-normal text-[var(--cv-text)]">
             {currentMission.title}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--cv-muted)] sm:text-base">
             {currentMission.prompt}
           </p>
 
@@ -981,7 +1034,7 @@ export function MissionRunner({
               currentMission.type === "predict_output") && (
               <>
                 {currentMission.codeSnippet && (
-                  <pre className="overflow-x-auto rounded-2xl border border-white/10 bg-[#040714] p-4 font-mono text-xs sm:text-sm leading-relaxed text-cyan-200">
+                  <pre className="overflow-x-auto border border-slate-800 bg-[#161B26] p-4 font-mono text-xs leading-relaxed text-slate-100 sm:text-sm">
                     <code>{currentMission.codeSnippet}</code>
                   </pre>
                 )}
@@ -1001,22 +1054,22 @@ export function MissionRunner({
                             selectedOption: idx,
                           }))
                         }
-                        className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                        className={`flex cursor-pointer items-center gap-3.5 border p-4 text-left transition-colors ${
                           active
-                            ? "border-cyan-400 bg-cyan-400/12 shadow-[0_0_24px_-8px_rgba(34,211,238,0.5)]"
-                            : "border-white/10 bg-[#070b1e]/85 hover:border-purple-400/45"
+                            ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
+                            : "border-[var(--cv-border)] bg-[var(--cv-ivory)] hover:border-[var(--cv-rose)]"
                         }`}
                       >
                         <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold ${
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xs border font-mono text-xs font-semibold ${
                             active
-                              ? "border-cyan-300 bg-cyan-400 text-[#050816]"
-                              : "border-white/15 bg-white/[0.04] text-slate-300"
+                              ? "border-[var(--cv-rose)] bg-[var(--cv-rose)] text-white"
+                              : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)]"
                           }`}
                         >
                           {letter}
                         </span>
-                        <span className="font-mono text-xs sm:text-sm text-slate-100 whitespace-pre-wrap">
+                        <span className="whitespace-pre-wrap font-mono text-xs text-[var(--cv-text)] sm:text-sm">
                           {opt}
                         </span>
                       </button>
@@ -1028,20 +1081,19 @@ export function MissionRunner({
 
             {currentMission.type === "find_error" && (
               <div className="space-y-5">
-                {/* Explicit Step Completion Checklist */}
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2 font-mono text-xs ${
+                    className={`flex items-center justify-between border px-3.5 py-2 font-mono text-xs ${
                       currentAttempt.selectedLine
-                        ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-                        : "border-amber-400/35 bg-amber-500/10 text-amber-200"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-amber-200 bg-amber-50 text-amber-800"
                     }`}
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <Target className="h-3.5 w-3.5" />
                       Step 1: Target Buggy Line
                     </span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       {currentAttempt.selectedLine
                         ? `Line ${currentAttempt.selectedLine}`
                         : "Click a line below"}
@@ -1049,17 +1101,17 @@ export function MissionRunner({
                   </div>
 
                   <div
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2 font-mono text-xs ${
+                    className={`flex items-center justify-between border px-3.5 py-2 font-mono text-xs ${
                       currentAttempt.selectedFix !== undefined
-                        ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
-                        : "border-amber-400/35 bg-amber-500/10 text-amber-200"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-amber-200 bg-amber-50 text-amber-800"
                     }`}
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Step 2: Choose Fix
                     </span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       {currentAttempt.selectedFix !== undefined
                         ? `Option ${String.fromCharCode(65 + currentAttempt.selectedFix)}`
                         : "Pick fix below"}
@@ -1068,10 +1120,10 @@ export function MissionRunner({
                 </div>
 
                 <div>
-                  <p className="mb-2 font-mono text-xs uppercase tracking-wider text-cyan-300">
+                  <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-sage)]">
                     1. Click the buggy line in the code snippet:
                   </p>
-                  <div className="overflow-hidden rounded-2xl border border-cyan-400/25 bg-[#040714]">
+                  <div className="overflow-hidden border border-slate-800 bg-[#161B26]">
                     {currentMission.codeLines.map((line, idx) => {
                       const lineNum = idx + 1;
                       const picked = currentAttempt.selectedLine === lineNum;
@@ -1086,18 +1138,18 @@ export function MissionRunner({
                               selectedLine: lineNum,
                             }))
                           }
-                          className={`flex w-full items-center justify-between gap-3 border-b border-white/5 px-3.5 py-2.5 text-left font-mono text-xs sm:text-sm transition-colors last:border-b-0 cursor-pointer ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-3 border-b border-white/10 px-3.5 py-2.5 text-left font-mono text-xs transition-colors last:border-b-0 sm:text-sm ${
                             picked
-                              ? "bg-rose-500/20 text-rose-100 ring-1 ring-inset ring-rose-400/50"
-                              : "hover:bg-white/[0.05] text-slate-200"
+                              ? "bg-rose-500/25 text-rose-100 ring-1 ring-inset ring-rose-400/50"
+                              : "text-slate-100 hover:bg-white/[0.06]"
                           }`}
                         >
                           <div className="flex items-center gap-3 overflow-x-auto">
                             <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold ${
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-xs border text-[11px] font-semibold ${
                                 picked
-                                  ? "border-rose-300 bg-rose-500 text-white"
-                                  : "border-white/15 bg-white/[0.04] text-slate-400"
+                                  ? "border-rose-300 bg-rose-600 text-white"
+                                  : "border-white/15 bg-white/[0.06] text-slate-400"
                               }`}
                             >
                               {lineNum}
@@ -1114,7 +1166,7 @@ export function MissionRunner({
                 </div>
 
                 <div>
-                  <p className="mb-2 font-mono text-xs uppercase tracking-wider text-purple-300">
+                  <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--cv-rose)]">
                     2. Choose the correct fix:
                   </p>
                   <div className="grid gap-2.5">
@@ -1132,17 +1184,17 @@ export function MissionRunner({
                               selectedFix: idx,
                             }))
                           }
-                          className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left font-mono text-xs sm:text-sm transition-all cursor-pointer ${
+                          className={`flex cursor-pointer items-center gap-3 border px-4 py-3 text-left font-mono text-xs transition-colors sm:text-sm ${
                             picked
-                              ? "border-cyan-400 bg-cyan-400/12 text-cyan-100 shadow-[0_0_20px_-8px_rgba(34,211,238,0.5)]"
-                              : "border-white/10 bg-[#070b1e]/85 text-slate-200 hover:border-purple-400/45"
+                              ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)] text-[var(--cv-text)]"
+                              : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-text)] hover:border-[var(--cv-rose)]"
                           }`}
                         >
                           <span
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold ${
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-xs border text-[11px] font-semibold ${
                               picked
-                                ? "border-cyan-300 bg-cyan-400 text-[#050816]"
-                                : "border-white/15 bg-white/[0.04] text-slate-400"
+                                ? "border-[var(--cv-rose)] bg-[var(--cv-rose)] text-white"
+                                : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)]"
                             }`}
                           >
                             {letter}
@@ -1171,7 +1223,7 @@ export function MissionRunner({
                 )}
 
                 <div>
-                  <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
                     Token Bank (click to insert into next blank):
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -1180,7 +1232,7 @@ export function MissionRunner({
                         key={token}
                         type="button"
                         onClick={() => fillNextBlankFromChip(token)}
-                        className="rounded-lg border border-purple-400/35 bg-purple-500/12 px-3 py-1.5 font-mono text-xs font-semibold text-purple-200 transition-colors hover:border-cyan-400/60 hover:bg-cyan-400/15 hover:text-cyan-200 cursor-pointer"
+                        className="cursor-pointer rounded-xs border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--cv-rose)] transition-colors hover:border-[var(--cv-rose)]"
                       >
                         {token}
                       </button>
@@ -1205,8 +1257,8 @@ export function MissionRunner({
                   languageLabel={currentMission.languageLabel}
                 />
 
-                <div className="rounded-2xl border border-white/10 bg-[#060a1b]/90 p-4">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-sage)]">
                     Safe Verification Test Cases
                   </p>
                   <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
@@ -1216,12 +1268,12 @@ export function MissionRunner({
                         return (
                           <div
                             key={tc.label}
-                            className={`rounded-xl border px-3 py-2 font-mono text-xs ${
+                            className={`border px-3 py-2 font-mono text-xs ${
                               hasResult
                                 ? tc.passed
-                                  ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-                                  : "border-rose-400/35 bg-rose-500/10 text-rose-200"
-                                : "border-white/10 bg-white/[0.02] text-slate-300"
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                                  : "border-rose-200 bg-rose-50 text-rose-900"
+                                : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-text)]"
                             }`}
                           >
                             <div className="flex items-center justify-between font-semibold">
@@ -1230,7 +1282,7 @@ export function MissionRunner({
                                 <span>{tc.passed ? "PASS" : "FAIL"}</span>
                               )}
                             </div>
-                            <div className="mt-1 text-[11px] text-slate-400">
+                            <div className="mt-1 text-[11px] text-[var(--cv-muted)]">
                               {tc.inputPreview} → {tc.expectedOutput}
                             </div>
                           </div>
@@ -1246,35 +1298,35 @@ export function MissionRunner({
           {/* Evaluation Feedback + Interactive Visual & Animated Explanations */}
           {evaluation && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               role="status"
-              className={`mt-6 rounded-2xl border p-4 sm:p-5 ${
+              className={`mt-6 border p-4 sm:p-5 ${
                 evaluation.isCorrect
-                  ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-100"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-950"
                   : evaluation.missingRequirement
-                    ? "border-amber-400/40 bg-amber-500/10 text-amber-100"
-                    : "border-rose-400/40 bg-rose-500/10 text-rose-100"
+                    ? "border-amber-200 bg-amber-50 text-amber-950"
+                    : "border-rose-200 bg-rose-50 text-rose-950"
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
                   {evaluation.isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
                   ) : (
                     <XCircle
                       className={`mt-0.5 h-5 w-5 shrink-0 ${
                         evaluation.missingRequirement
-                          ? "text-amber-300"
-                          : "text-rose-300"
+                          ? "text-amber-700"
+                          : "text-rose-700"
                       }`}
                     />
                   )}
                   <div>
-                    <p className="font-[family-name:var(--font-space-grotesk)] text-base font-bold">
+                    <p className="font-serif text-lg font-normal">
                       {evaluation.headline}
                     </p>
-                    <p className="mt-1 text-xs sm:text-sm opacity-95">
+                    <p className="mt-1 text-xs sm:text-sm">
                       {evaluation.feedback}
                     </p>
                   </div>
@@ -1284,7 +1336,7 @@ export function MissionRunner({
                   <button
                     type="button"
                     onClick={handleTryAgain}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Try Again
@@ -1292,7 +1344,6 @@ export function MissionRunner({
                 )}
               </div>
 
-              {/* Full 7-Part Animated Visual Explanation once solved */}
               {evaluation.isCorrect ? (
                 <AnimatedExplanationCard
                   explanation={richExplanation}
@@ -1307,8 +1358,8 @@ export function MissionRunner({
                       step={richExplanation.animationSteps[0]}
                       languageLabel={currentMission.languageLabel}
                     />
-                    <p className="text-xs text-slate-300">
-                      <strong className="font-mono text-amber-200">
+                    <p className="text-xs text-[var(--cv-text)]">
+                      <strong className="font-mono text-amber-900">
                         Remember:{" "}
                       </strong>
                       {richExplanation.conceptToRemember}
@@ -1319,33 +1370,33 @@ export function MissionRunner({
             </motion.div>
           )}
 
-          {/* Phase 2 Live Adaptive Coach Guidance (never leaks answers) */}
+          {/* Phase 2 Live Adaptive Coach Guidance */}
           {adaptiveFeedback.scenario !== "steady" && (
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: prefersReduced ? 0 : 0.25 }}
-              className={`mt-5 rounded-2xl border p-4 ${
+              className={`mt-5 border p-4 ${
                 adaptiveFeedback.scenario === "repeated_mistakes"
-                  ? "border-amber-400/35 bg-amber-500/10 text-amber-100"
+                  ? "border-amber-200 bg-amber-50 text-amber-950"
                   : adaptiveFeedback.scenario === "high_hint_dependency"
-                    ? "border-purple-400/35 bg-purple-500/10 text-purple-100"
-                    : "border-cyan-400/35 bg-cyan-500/10 text-cyan-100"
+                    ? "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-text)]"
+                    : "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-text)]"
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                  <Brain className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+                  <Brain className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cv-rose)]" />
                   <div>
-                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider">
                       Adaptive Tutor • {adaptiveFeedback.headline}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed opacity-90">
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--cv-muted)]">
                       {adaptiveFeedback.message}
                     </p>
                     {adaptiveFeedback.simplerExplanation && (
-                      <p className="mt-2 rounded-lg border border-white/10 bg-[#050816]/65 px-3 py-2 text-xs text-slate-200">
-                        <strong className="font-mono text-cyan-200">
+                      <p className="mt-2 border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs text-[var(--cv-text)]">
+                        <strong className="font-mono text-[var(--cv-sage)]">
                           Core Intuition:{" "}
                         </strong>
                         {adaptiveFeedback.simplerExplanation}
@@ -1357,7 +1408,7 @@ export function MissionRunner({
                 {prerequisiteLevelNumber && (
                   <Link
                     href={`/worlds/${world.slug}/level/${prerequisiteLevelNumber}`}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300/40 bg-amber-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-amber-100 hover:bg-amber-500/25"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xs border border-amber-300 bg-[var(--cv-surface)] px-3 py-1.5 font-mono text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
                   >
                     Review {adaptiveFeedback.prerequisiteTopic} (Lvl{" "}
                     {prerequisiteLevelNumber})
@@ -1368,7 +1419,7 @@ export function MissionRunner({
                   adaptiveFeedback.challengeHref && (
                     <Link
                       href={adaptiveFeedback.challengeHref}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-cyan-300/40 bg-cyan-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-cyan-100 hover:bg-cyan-500/25"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-3 py-1.5 font-mono text-[11px] font-medium text-white hover:bg-[var(--cv-sage-hover)]"
                     >
                       Challenge Ahead
                       <ArrowRight className="h-3 w-3" />
@@ -1381,15 +1432,15 @@ export function MissionRunner({
           {claimError && (
             <div
               role="alert"
-              className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-xs text-rose-200"
+              className="mt-4 flex items-center gap-2 border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
             >
               <ShieldAlert className="h-4 w-4 shrink-0" />
               <span>{claimError}</span>
             </div>
           )}
 
-          {/* Action Footer with Prev Question / Submit / Try Again / Next Question */}
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          {/* Action Footer */}
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--cv-border)] pt-5">
             <div className="flex flex-wrap items-center gap-3">
               {missionIndex > 0 && (
                 <button
@@ -1399,14 +1450,14 @@ export function MissionRunner({
                     setConsecutiveMissesInSession(0);
                     setMissionIndex((idx) => Math.max(0, idx - 1));
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-[#0b1128] px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/45 hover:text-cyan-200 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-3.5 py-2 text-xs font-medium text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Previous Question
                 </button>
               )}
 
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-[var(--cv-muted)]">
                 Reward: +{level.xpReward} XP • +{level.coinReward} Coins
                 {!isAuthenticated && " (Login to persist)"}
               </span>
@@ -1416,7 +1467,7 @@ export function MissionRunner({
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.55)] transition-all hover:brightness-110 cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)]"
               >
                 <span>
                   {currentMission.isBoss ? "Strike Boss" : "Submit Answer"}
@@ -1427,7 +1478,7 @@ export function MissionRunner({
                 type="button"
                 disabled={claiming}
                 onClick={handleAdvanceOrFinish}
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/45 bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-[#04101c] shadow-[0_0_26px_-6px_rgba(52,211,153,0.65)] transition-all hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-emerald-700 bg-emerald-700 px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
               >
                 {claiming && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>

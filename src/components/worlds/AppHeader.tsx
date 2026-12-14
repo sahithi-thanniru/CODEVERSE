@@ -49,76 +49,45 @@ export function AppHeader({
     label: string;
     href: string;
     icon: typeof Home;
-    authOnly?: boolean;
   }[] = [
     { key: "home", label: "Home", href: "/", icon: Home },
-    { key: "worlds", label: "Coding Worlds", href: "/worlds", icon: Compass },
-    {
-      key: "ai-tutor",
-      label: "AI Tutor",
-      href: "/ai-tutor",
-      icon: Bot,
-      authOnly: true,
-    },
-    {
-      key: "battle",
-      label: "Coding Battle",
-      href: "/battle",
-      icon: Swords,
-      authOnly: true,
-    },
-    {
-      key: "dashboard",
-      label: "Dashboard",
-      href: "/dashboard",
-      icon: LayoutDashboard,
-      authOnly: true,
-    },
-    {
-      key: "leaderboard",
-      label: "Leaderboard",
-      href: "/leaderboard",
-      icon: Trophy,
-    },
-    {
-      key: "settings",
-      label: "Settings",
-      href: "/settings",
-      icon: Settings,
-      authOnly: true,
-    },
+    { key: "worlds", label: "Explore Worlds", href: "/worlds", icon: Compass },
+    { key: "ai-tutor", label: "AI Tutor", href: "/ai-tutor", icon: Bot },
+    { key: "battle", label: "Coding Battle", href: "/battle", icon: Swords },
+    { key: "leaderboard", label: "Leaderboard", href: "/leaderboard", icon: Trophy },
+    { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   ];
 
-  const visibleItems = navItems.filter(
-    (item) => !item.authOnly || isAuthenticated
-  );
-
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050816]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-[var(--cv-border)] bg-[var(--cv-surface)]">
       <SettingsClientSync isAuthenticated={isAuthenticated} />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         <BrandLogo href="/" size="sm" />
 
-        {/* Desktop Navigation (uses lg+ breakpoint so 768px tablet uses clean drawer without overflow) */}
+        {/* Desktop Navigation */}
         <nav
           aria-label="Platform Navigation"
           className="hidden items-center gap-1 lg:flex"
         >
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
+          {navItems.map((item) => {
             const isActive = activePath === item.key;
             return (
               <Link
                 key={item.key}
                 href={item.href}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors lg:px-3 lg:text-sm ${
+                className={`relative shrink-0 px-3.5 py-2 text-[13px] font-medium tracking-[0.04em] transition-colors ${
                   isActive
-                    ? "bg-cyan-400/15 text-cyan-300 ring-1 ring-inset ring-cyan-400/35"
-                    : "text-slate-300 hover:bg-white/[0.05] hover:text-cyan-300"
+                    ? "text-[var(--cv-rose)]"
+                    : "text-[var(--cv-muted)] hover:text-[var(--cv-text)]"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
                 <span>{item.label}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3.5 -bottom-[15px] h-0.5 bg-[var(--cv-rose)]"
+                  />
+                )}
               </Link>
             );
           })}
@@ -137,10 +106,23 @@ export function AppHeader({
                 />
               )}
 
+              <Link
+                href="/settings"
+                aria-label="Settings"
+                title="Settings"
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xs border transition-colors ${
+                  activePath === "settings"
+                    ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
+                    : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)] hover:border-[var(--cv-rose)] hover:text-[var(--cv-text)]"
+                }`}
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
+
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-[#0b1128] px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-rose-400/50 hover:text-rose-200"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-xs font-medium text-[var(--cv-muted)] transition-colors hover:border-[var(--cv-rose)] hover:text-[var(--cv-rose)]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -151,13 +133,13 @@ export function AppHeader({
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-lg border border-white/12 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-200"
+                className="rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] hover:text-[var(--cv-rose)]"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg border border-cyan-300/35 bg-gradient-to-r from-purple-600 to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_20px_-6px_rgba(34,211,238,0.55)] transition-all hover:brightness-110"
+                className="rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)]"
               >
                 Get Started
               </Link>
@@ -170,7 +152,7 @@ export function AppHeader({
             onClick={() => setMobileOpen((p) => !p)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-[#0b1128] text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-text)] hover:border-[var(--cv-rose)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" />
@@ -183,9 +165,9 @@ export function AppHeader({
 
       {/* Mobile & Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#060b1d]/95 px-4 py-3 backdrop-blur-xl lg:hidden">
+        <div className="border-t border-[var(--cv-border)] bg-[var(--cv-surface)] px-4 py-3 lg:hidden">
           <nav aria-label="Mobile Platform Navigation" className="grid gap-1">
-            {visibleItems.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activePath === item.key;
               return (
@@ -193,17 +175,31 @@ export function AppHeader({
                   key={item.key}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-cyan-400/15 text-cyan-200 ring-1 ring-inset ring-cyan-400/35"
-                      : "text-slate-200 hover:bg-white/[0.06] hover:text-cyan-300"
+                      ? "border-l-2 border-[var(--cv-rose)] bg-[var(--cv-ivory)] text-[var(--cv-rose)]"
+                      : "text-[var(--cv-text)] hover:bg-[var(--cv-ivory)]"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 text-[var(--cv-sage)]" />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
+            {isAuthenticated && (
+              <Link
+                href="/settings"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  activePath === "settings"
+                    ? "border-l-2 border-[var(--cv-rose)] bg-[var(--cv-ivory)] text-[var(--cv-rose)]"
+                    : "text-[var(--cv-text)] hover:bg-[var(--cv-ivory)]"
+                }`}
+              >
+                <Settings className="h-4 w-4 text-[var(--cv-sage)]" />
+                <span>Settings &amp; Profile</span>
+              </Link>
+            )}
           </nav>
         </div>
       )}

@@ -27,6 +27,7 @@ import {
   ONBOARDING_LANGUAGES,
 } from "@/data/onboarding";
 import { useUsernameAvailability } from "@/hooks/useUsernameAvailability";
+import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/client";
 import { validateUsername } from "@/lib/validation/auth";
 import type { ExperienceLevel } from "@/types/profile";
@@ -197,6 +198,13 @@ export function OnboardingWizard({
           return;
         }
 
+        trackEvent("onboarding_complete", {
+          programming_language: selectedLanguages.join(", "),
+          difficulty: experience,
+          feature_name: "onboarding_wizard",
+          success: true,
+        });
+
         setSaving(false);
         setRedirectSeconds(3);
         setStep(5);
@@ -212,23 +220,17 @@ export function OnboardingWizard({
   const isBusy = saving || checkingStepOne;
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#050816] text-slate-100">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_65%_50%_at_18%_12%,rgba(139,92,246,0.22),transparent_60%),radial-gradient(ellipse_55%_45%_at_85%_88%,rgba(34,211,238,0.16),transparent_60%)]"
-      />
-      <div className="bg-cyber-grid pointer-events-none fixed inset-0 opacity-35" />
-
-      <header className="relative z-10 border-b border-white/10 bg-[#050816]/80 backdrop-blur-xl">
+    <div className="relative flex min-h-screen flex-col bg-[var(--cv-bg)] text-[var(--cv-text)]">
+      <header className="border-b border-[var(--cv-border)] bg-[var(--cv-surface)]">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <BrandLogo size="sm" />
-          <span className="rounded-full border border-purple-400/30 bg-purple-500/12 px-3 py-1 font-mono text-xs font-semibold text-purple-200">
-            Step {step} of 5 • Hero Setup
+          <span className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--cv-rose)]">
+            Step {step} of 5 • Setup
           </span>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
         {/* Progress bar & step pills */}
         <div className="mb-7">
           <div className="grid grid-cols-5 gap-2">
@@ -239,21 +241,21 @@ export function OnboardingWizard({
               return (
                 <div key={label} className="space-y-2">
                   <div
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                    className={`h-1.5 transition-all duration-300 ${
                       completed
-                        ? "bg-cyan-400"
+                        ? "bg-[var(--cv-sage)]"
                         : active
-                          ? "bg-gradient-to-r from-purple-500 to-cyan-400"
-                          : "bg-white/10"
+                          ? "bg-[var(--cv-rose)]"
+                          : "bg-[var(--cv-border)]"
                     }`}
                   />
                   <p
                     className={`hidden text-center font-mono text-[11px] uppercase tracking-wider sm:block ${
                       active
-                        ? "font-bold text-cyan-300"
+                        ? "font-semibold text-[var(--cv-rose)]"
                         : completed
-                          ? "text-slate-300"
-                          : "text-slate-500"
+                          ? "text-[var(--cv-text)]"
+                          : "text-[var(--cv-muted)]"
                     }`}
                   >
                     {label}
@@ -265,11 +267,11 @@ export function OnboardingWizard({
         </div>
 
         {/* Step Card */}
-        <div className="card-surface overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-9">
+        <div className="overflow-hidden border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:p-9">
           {stepError && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-200"
+              className="mb-5 border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
             >
               {stepError}
             </div>
@@ -279,21 +281,21 @@ export function OnboardingWizard({
             {step === 1 && (
               <motion.div
                 key="step-1"
-                initial={{ opacity: 0, x: 18 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
                 className="space-y-5"
               >
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                     Step 01 • Identity
                   </span>
-                  <h1 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+                  <h1 className="mt-2 font-serif text-2xl font-normal text-[var(--cv-text)] sm:text-3xl">
                     Choose Your Username
                   </h1>
-                  <p className="mt-1.5 text-sm text-slate-300">
-                    This callsign identifies you across worlds, boss raids, and
+                  <p className="mt-1.5 text-sm text-[var(--cv-muted)]">
+                    This username identifies you across worlds, battles, and
                     leaderboards.
                   </p>
                 </div>
@@ -302,22 +304,22 @@ export function OnboardingWizard({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="onboarding-username"
-                      className="text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
                     >
-                      Hero Callsign
+                      Learner Handle
                     </label>
                     {usernameStatus === "checking" && (
-                      <span className="font-mono text-xs text-slate-400">
+                      <span className="font-mono text-xs text-[var(--cv-muted)]">
                         Checking availability...
                       </span>
                     )}
                     {usernameStatus === "available" && (
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-cyan-300">
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Available
                       </span>
                     )}
                     {usernameStatus === "taken" && (
-                      <span className="font-mono text-xs text-rose-300">
+                      <span className="font-mono text-xs text-rose-700">
                         Already claimed
                       </span>
                     )}
@@ -330,11 +332,11 @@ export function OnboardingWizard({
                       setStepError(null);
                       setUsername(e.target.value);
                     }}
-                    placeholder="cyber_coder_01"
+                    placeholder="scholar_coder_01"
                     disabled={isBusy}
-                    className="mt-2 w-full rounded-xl border border-white/15 bg-[#060b1d]/90 px-4 py-3.5 font-mono text-base text-white placeholder:text-slate-500 focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-60"
+                    className="mt-2 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-4 py-3.5 font-mono text-base text-[var(--cv-text)] placeholder:text-[var(--cv-muted)]/60 focus:border-[var(--cv-rose)] focus:outline-none disabled:opacity-60"
                   />
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-[var(--cv-muted)]">
                     3–24 characters using letters, numbers, or underscores.
                   </p>
                 </div>
@@ -344,27 +346,27 @@ export function OnboardingWizard({
             {step === 2 && (
               <motion.div
                 key="step-2"
-                initial={{ opacity: 0, x: 18 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
                 className="space-y-5"
               >
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
-                    <span className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                       Step 02 • Character Select
                     </span>
-                    <h1 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+                    <h1 className="mt-2 font-serif text-2xl font-normal text-[var(--cv-text)] sm:text-3xl">
                       Select Your Avatar
                     </h1>
-                    <p className="mt-1.5 text-sm text-slate-300">
-                      Equip a free starter character now. Premium champions can
+                    <p className="mt-1.5 text-sm text-[var(--cv-muted)]">
+                      Equip a free starter character now. Premium avatars can
                       be unlocked later with Coins.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/12 px-3 py-1 font-mono text-xs text-purple-200">
-                    <Coins className="h-3.5 w-3.5 text-cyan-300" />
+                  <span className="inline-flex items-center gap-1.5 border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-xs font-semibold text-amber-800">
+                    <Coins className="h-3.5 w-3.5 text-amber-700" />
                     {userCoins} Coins
                   </span>
                 </div>
@@ -383,31 +385,31 @@ export function OnboardingWizard({
                           setStepError(null);
                           setAvatar(item.id);
                         }}
-                        className={`relative flex flex-col items-center rounded-2xl border p-3.5 text-center transition-all ${
+                        className={`relative flex flex-col items-center border p-3.5 text-center transition-colors ${
                           locked
-                            ? "border-white/8 bg-[#060a19]/60 opacity-65 cursor-not-allowed"
+                            ? "cursor-not-allowed border-[var(--cv-border)] bg-[var(--cv-ivory)] opacity-60"
                             : selected
-                              ? "border-cyan-400 bg-cyan-400/12 shadow-[0_0_26px_-8px_rgba(34,211,238,0.55)] cursor-pointer"
-                              : "border-white/10 bg-[#080d23]/80 hover:border-purple-400/50 cursor-pointer"
+                              ? "cursor-pointer border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
+                              : "cursor-pointer border-[var(--cv-border)] bg-[var(--cv-surface)] hover:border-[var(--cv-rose)]"
                         }`}
                       >
                         <GamingAvatar avatarId={item.id} size="md" />
-                        <p className="mt-2.5 font-[family-name:var(--font-space-grotesk)] text-sm font-bold text-white">
+                        <p className="mt-2.5 font-serif text-sm font-normal text-[var(--cv-text)]">
                           {item.name}
                         </p>
-                        <p className="text-[11px] text-slate-400">{item.role}</p>
+                        <p className="text-[11px] text-[var(--cv-muted)]">{item.role}</p>
 
                         <span
-                          className={`mt-1.5 rounded-full border px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${RARITY_CONFIG[item.rarity].badgeCls}`}
+                          className={`mt-1.5 border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${RARITY_CONFIG[item.rarity].badgeCls}`}
                         >
                           {item.rarity}
                         </span>
 
                         <span
-                          className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                          className={`mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                             locked
-                              ? "border border-purple-400/30 bg-purple-500/15 text-purple-200"
-                              : "border border-cyan-400/30 bg-cyan-400/12 text-cyan-200"
+                              ? "border border-amber-200 bg-amber-50 text-amber-800"
+                              : "border border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]"
                           }`}
                         >
                           {locked ? (
@@ -429,20 +431,20 @@ export function OnboardingWizard({
             {step === 3 && (
               <motion.div
                 key="step-3"
-                initial={{ opacity: 0, x: 18 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
                 className="space-y-5"
               >
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                     Step 03 • Coding Worlds
                   </span>
-                  <h1 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+                  <h1 className="mt-2 font-serif text-2xl font-normal text-[var(--cv-text)] sm:text-3xl">
                     Select Programming Languages
                   </h1>
-                  <p className="mt-1.5 text-sm text-slate-300">
+                  <p className="mt-1.5 text-sm text-[var(--cv-muted)]">
                     Pick one or more languages to customize your starting quest
                     recommendations.
                   </p>
@@ -456,29 +458,29 @@ export function OnboardingWizard({
                         key={lang.id}
                         type="button"
                         onClick={() => toggleLanguage(lang.id)}
-                        className={`flex items-start justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                        className={`flex cursor-pointer items-start justify-between border p-4 text-left transition-colors ${
                           selected
-                            ? "border-cyan-400 bg-cyan-400/12 shadow-[0_0_24px_-8px_rgba(34,211,238,0.5)]"
-                            : "border-white/10 bg-[#080d23]/80 hover:border-purple-400/45"
+                            ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
+                            : "border-[var(--cv-border)] bg-[var(--cv-ivory)] hover:border-[var(--cv-rose)]"
                         }`}
                       >
                         <div>
-                          <p className="font-[family-name:var(--font-space-grotesk)] text-base font-bold text-white">
+                          <p className="font-serif text-base font-normal text-[var(--cv-text)]">
                             {lang.id}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-purple-300">
+                          <p className="mt-0.5 font-mono text-[11px] text-[var(--cv-rose)]">
                             {lang.realm}
                           </p>
-                          <p className="mt-1.5 text-xs text-slate-400">
+                          <p className="mt-1.5 text-xs text-[var(--cv-muted)]">
                             {lang.summary}
                           </p>
                         </div>
 
                         <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-xs border ${
                             selected
-                              ? "border-cyan-300 bg-cyan-400 text-[#050816]"
-                              : "border-white/20 bg-transparent"
+                              ? "border-[var(--cv-rose)] bg-[var(--cv-rose)] text-white"
+                              : "border-[var(--cv-border-strong)] bg-[var(--cv-surface)]"
                           }`}
                         >
                           {selected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -493,21 +495,21 @@ export function OnboardingWizard({
             {step === 4 && (
               <motion.div
                 key="step-4"
-                initial={{ opacity: 0, x: 18 }}
+                initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
                 className="space-y-5"
               >
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                     Step 04 • Skill Calibration
                   </span>
-                  <h1 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+                  <h1 className="mt-2 font-serif text-2xl font-normal text-[var(--cv-text)] sm:text-3xl">
                     Select Your Experience Level
                   </h1>
-                  <p className="mt-1.5 text-sm text-slate-300">
-                    We use this to tune mission difficulty and boss challenge
+                  <p className="mt-1.5 text-sm text-[var(--cv-muted)]">
+                    We use this to tune mission difficulty and challenge
                     pacing.
                   </p>
                 </div>
@@ -521,22 +523,22 @@ export function OnboardingWizard({
                         type="button"
                         disabled={isBusy}
                         onClick={() => setExperience(tier.id)}
-                        className={`flex w-full items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-all cursor-pointer disabled:opacity-60 ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-4 border p-4 text-left transition-colors disabled:opacity-60 ${
                           selected
-                            ? "border-cyan-400 bg-gradient-to-r from-purple-500/15 to-cyan-400/15 shadow-[0_0_24px_-8px_rgba(34,211,238,0.45)]"
-                            : "border-white/10 bg-[#080d23]/80 hover:border-purple-400/45"
+                            ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
+                            : "border-[var(--cv-border)] bg-[var(--cv-ivory)] hover:border-[var(--cv-rose)]"
                         }`}
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="font-[family-name:var(--font-space-grotesk)] text-base font-bold text-white">
+                            <span className="font-serif text-base font-normal text-[var(--cv-text)]">
                               {tier.id}
                             </span>
-                            <span className="rounded-md border border-purple-400/25 bg-purple-500/12 px-2 py-0.5 font-mono text-[11px] text-purple-200">
+                            <span className="border border-[var(--cv-border)] bg-[var(--cv-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--cv-rose)]">
                               {tier.rankTitle}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-300">
+                          <p className="mt-1 text-xs text-[var(--cv-muted)]">
                             {tier.description}
                           </p>
                         </div>
@@ -544,8 +546,8 @@ export function OnboardingWizard({
                         <span
                           className={`h-4 w-4 shrink-0 rounded-full border-2 ${
                             selected
-                              ? "border-cyan-300 bg-cyan-400 shadow-[0_0_10px_#22d3ee]"
-                              : "border-white/25"
+                              ? "border-[var(--cv-rose)] bg-[var(--cv-rose)]"
+                              : "border-[var(--cv-border-strong)]"
                           }`}
                         />
                       </button>
@@ -558,26 +560,26 @@ export function OnboardingWizard({
             {step === 5 && (
               <motion.div
                 key="step-5"
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.25 }}
                 className="space-y-6 py-2 text-center"
               >
-                <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/12 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-cyan-200">
+                <div className="inline-flex items-center gap-2 border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                   <Sparkles className="h-3.5 w-3.5" />
                   Profile Activated • Level 1
                 </div>
 
-                <h1 className="font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <h1 className="font-serif text-3xl font-normal tracking-tight text-[var(--cv-text)] sm:text-4xl">
                   Welcome to CODEVERSE! Your coding adventure begins now.
                 </h1>
 
-                <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-white/12 bg-[#070b1e]/90 p-6">
+                <div className="mx-auto flex max-w-md flex-col items-center border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-6">
                   <GamingAvatar avatarId={chosenAvatar.id} size="lg" />
-                  <p className="mt-4 font-mono text-lg font-bold text-cyan-300">
+                  <p className="mt-4 font-mono text-lg font-semibold text-[var(--cv-sage)]">
                     @{username.trim()}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--cv-muted)]">
                     {chosenAvatar.name} • {experience}
                   </p>
 
@@ -585,7 +587,7 @@ export function OnboardingWizard({
                     {selectedLanguages.map((lang) => (
                       <span
                         key={lang}
-                        className="rounded-md border border-purple-400/30 bg-purple-500/12 px-2.5 py-0.5 font-mono text-[11px] text-purple-200"
+                        className="border border-[var(--cv-rose-border)] bg-[var(--cv-surface)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--cv-rose)]"
                       >
                         {lang}
                       </span>
@@ -600,12 +602,12 @@ export function OnboardingWizard({
                       router.push("/dashboard");
                       router.refresh();
                     }}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-8 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_-6px_rgba(34,211,238,0.55)] transition-all hover:brightness-110 cursor-pointer"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-8 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)]"
                   >
                     <span>Enter Your Dashboard</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <p className="font-mono text-xs text-slate-400">
+                  <p className="font-mono text-xs text-[var(--cv-muted)]">
                     Redirecting automatically in {redirectSeconds}s...
                   </p>
                 </div>
@@ -615,7 +617,7 @@ export function OnboardingWizard({
 
           {/* Footer navigation controls for steps 1–4 */}
           {step < 5 && (
-            <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5">
+            <div className="mt-8 flex items-center justify-between border-t border-[var(--cv-border)] pt-5">
               <button
                 type="button"
                 onClick={() => {
@@ -623,7 +625,7 @@ export function OnboardingWizard({
                   setStep((prev) => Math.max(1, prev - 1));
                 }}
                 disabled={step === 1 || isBusy}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/12 px-4 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:border-cyan-400/45 hover:text-white disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-border)] bg-[var(--cv-surface)] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] disabled:pointer-events-none disabled:opacity-40"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back
@@ -633,7 +635,7 @@ export function OnboardingWizard({
                 type="button"
                 onClick={handleNext}
                 disabled={isBusy}
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/35 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.5)] transition-all hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-6 py-2 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)] disabled:opacity-60"
               >
                 {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>
@@ -641,7 +643,7 @@ export function OnboardingWizard({
                     ? "Checking Username..."
                     : step === 4
                       ? saving
-                        ? "Forging Profile..."
+                        ? "Saving Profile..."
                         : "Complete Setup"
                       : "Continue"}
                 </span>

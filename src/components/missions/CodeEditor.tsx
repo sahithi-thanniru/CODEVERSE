@@ -18,6 +18,7 @@ import type {
   CodeMentorAction,
   CodeMentorReview,
 } from "@/lib/ai/code-review";
+import { trackEvent } from "@/lib/analytics";
 import type { EditorTheme } from "@/types/settings";
 
 const EDITOR_THEME_STYLES: Record<
@@ -178,6 +179,13 @@ export function CodeEditor({
         setMentorError(res.error);
       } else {
         setMentorReview(res);
+        if (res.ok) {
+          trackEvent("ai_code_review_used", {
+            programming_language: languageLabel,
+            feature_name: action,
+            success: true,
+          });
+        }
       }
     } catch {
       setMentorError("Unable to reach AI Coding Mentor right now.");
@@ -348,7 +356,7 @@ export function CodeEditor({
           {mentorReview && !mentorLoading && (
             <div className="mt-3 space-y-2.5 rounded-xl border border-white/10 bg-[#050816]/90 p-3.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-[family-name:var(--font-space-grotesk)] text-sm font-bold text-white">
+                <p className="font-serif text-sm font-normal text-white">
                   {mentorReview.headline}
                 </p>
                 <span className="rounded-full border border-purple-400/35 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] text-purple-200">

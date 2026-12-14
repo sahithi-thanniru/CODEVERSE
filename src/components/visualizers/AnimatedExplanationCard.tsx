@@ -55,18 +55,18 @@ export function AnimatedExplanationCard({
   };
 
   return (
-    <div className="mt-4 space-y-4 rounded-2xl border border-cyan-400/25 bg-[#060b1d]/95 p-4 sm:p-5 text-left">
+    <div className="mt-4 space-y-4 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4 text-left sm:p-5">
       {/* 1. Correct Answer & Why Correct */}
-      <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5">
-        <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+      <div className="border border-emerald-200 bg-emerald-50/80 p-3.5">
+        <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
           <CheckCircle2 className="h-3.5 w-3.5" />
           Verified Correct Answer
         </p>
-        <p className="mt-1 font-mono text-xs sm:text-sm font-semibold text-white">
+        <p className="mt-1 font-mono text-xs font-semibold text-[var(--cv-text)] sm:text-sm">
           {explanation.correctAnswer}
         </p>
-        <p className="mt-2 text-xs leading-relaxed text-slate-200">
-          <strong className="text-emerald-200">Why it is correct: </strong>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--cv-text)]">
+          <strong className="text-emerald-800">Why it is correct: </strong>
           {explanation.whyCorrect}
         </p>
       </div>
@@ -80,9 +80,9 @@ export function AnimatedExplanationCard({
             languageLabel={languageLabel}
           />
 
-          <div className="rounded-xl border border-white/10 bg-[#040714] p-3">
+          <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-bold text-cyan-300">
+              <span className="font-mono text-[11px] font-semibold text-[var(--cv-text)]">
                 Step {activeStep.stepNumber} of {steps.length}: {activeStep.title}
               </span>
 
@@ -95,7 +95,7 @@ export function AnimatedExplanationCard({
                   }}
                   disabled={safeIdx === 0}
                   aria-label="Previous explanation step"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-slate-300 hover:border-cyan-400/50 disabled:opacity-40 cursor-pointer"
+                  className="cursor-pointer rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-1.5 text-[var(--cv-text)] hover:border-[var(--cv-rose)] disabled:opacity-40"
                 >
                   <SkipBack className="h-3.5 w-3.5" />
                 </button>
@@ -104,7 +104,7 @@ export function AnimatedExplanationCard({
                   type="button"
                   onClick={() => setPlaying((p) => !p)}
                   aria-label={playing ? "Pause animation" : "Play animation"}
-                  className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-cyan-200 hover:bg-cyan-500/25 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-2.5 py-1 text-white hover:bg-[var(--cv-sage-hover)]"
                 >
                   {playing ? (
                     <>
@@ -127,7 +127,7 @@ export function AnimatedExplanationCard({
                   }}
                   disabled={safeIdx >= steps.length - 1}
                   aria-label="Next explanation step"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-slate-300 hover:border-cyan-400/50 disabled:opacity-40 cursor-pointer"
+                  className="cursor-pointer rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-1.5 text-[var(--cv-text)] hover:border-[var(--cv-rose)] disabled:opacity-40"
                 >
                   <SkipForward className="h-3.5 w-3.5" />
                 </button>
@@ -136,7 +136,7 @@ export function AnimatedExplanationCard({
                   type="button"
                   onClick={handleRestart}
                   aria-label="Restart animation"
-                  className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-slate-300 hover:border-purple-400/50 cursor-pointer"
+                  className="cursor-pointer rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-1.5 text-[var(--cv-text)] hover:border-[var(--cv-rose)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
@@ -147,7 +147,7 @@ export function AnimatedExplanationCard({
                   onChange={(e) =>
                     setSpeed(Number(e.target.value) as 0.5 | 1 | 2)
                   }
-                  className="rounded-lg border border-white/12 bg-[#070b1e] px-2 py-1 text-[11px] text-slate-200"
+                  className="rounded-xs border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-2 py-1 text-[11px] text-[var(--cv-text)]"
                 >
                   <option value={0.5}>0.5x</option>
                   <option value={1}>1x</option>
@@ -156,11 +156,11 @@ export function AnimatedExplanationCard({
               </div>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-[var(--cv-muted)]">
               {activeStep.description}
             </p>
             {activeStep.highlightedCodeLine && (
-              <pre className="mt-2 overflow-x-auto rounded-lg border border-white/10 bg-[#070d20] px-3 py-1.5 font-mono text-[11px] text-cyan-200">
+              <pre className="mt-2 overflow-x-auto border border-slate-800 bg-[#161B26] px-3 py-1.5 font-mono text-[11px] text-slate-100">
                 <code>{activeStep.highlightedCodeLine}</code>
               </pre>
             )}
@@ -170,15 +170,15 @@ export function AnimatedExplanationCard({
 
       {/* 3. Why Other Options Are Incorrect */}
       {explanation.whyOthersIncorrect.length > 0 && (
-        <div className="rounded-xl border border-white/10 bg-[#050816]/80 p-3.5">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-rose-300">
+        <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-3.5">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-700">
             <XCircle className="h-3.5 w-3.5" />
             Why Alternatives Fail
           </p>
-          <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
+          <ul className="mt-2 space-y-1.5 text-xs text-[var(--cv-muted)]">
             {explanation.whyOthersIncorrect.slice(0, 3).map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-rose-400" />
+                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-rose-500" />
                 <span>{item}</span>
               </li>
             ))}
@@ -187,38 +187,38 @@ export function AnimatedExplanationCard({
       )}
 
       {/* 4. Practical Working Example */}
-      <div className="rounded-xl border border-white/10 bg-[#050816]/80 p-3.5">
-        <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-purple-300">
+      <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-3.5">
+        <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-rose)]">
           <BookOpen className="h-3.5 w-3.5" />
           Practical Example — {explanation.practicalExample.title}
         </p>
-        <pre className="mt-2 overflow-x-auto rounded-lg border border-white/10 bg-[#030510] p-3 font-mono text-xs text-cyan-200">
+        <pre className="mt-2 overflow-x-auto border border-slate-800 bg-[#161B26] p-3 font-mono text-xs text-slate-100">
           <code>{explanation.practicalExample.code}</code>
         </pre>
-        <p className="mt-1.5 text-[11px] text-slate-400">
+        <p className="mt-1.5 text-[11px] text-[var(--cv-muted)]">
           {explanation.practicalExample.caption}
         </p>
       </div>
 
       {/* 5. Key Concept & Common Beginner Mistake */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/8 p-3">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-            <Sparkles className="h-3.5 w-3.5" />
+        <div className="border border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] p-3">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--cv-sage)]">
+            <Sparkles className="h-3.5 w-3.5 text-[var(--cv-rose)]" />
             Key Concept
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-200">
+          <p className="mt-1 text-xs leading-relaxed text-[var(--cv-text)]">
             {explanation.conceptToRemember}
           </p>
         </div>
 
-        <div className="rounded-xl border border-amber-400/25 bg-amber-500/8 p-3">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+        <div className="border border-amber-200 bg-amber-50 p-3">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-800">
             <AlertTriangle className="h-3.5 w-3.5" />
             Common Mistake
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-slate-200">
-            <Lightbulb className="mr-1 inline h-3 w-3 text-amber-300" />
+          <p className="mt-1 text-xs leading-relaxed text-amber-950">
+            <Lightbulb className="mr-1 inline h-3 w-3 text-amber-700" />
             {explanation.commonMistake}
           </p>
         </div>

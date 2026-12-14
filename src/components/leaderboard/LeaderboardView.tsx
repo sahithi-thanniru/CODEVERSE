@@ -42,23 +42,23 @@ const PODIUM_STYLES: Record<
   }
 > = {
   1: {
-    border: "border-amber-300/60 bg-gradient-to-b from-[#1d1736]/95 to-[#090e26]/95",
-    glow: "shadow-[0_0_48px_-12px_rgba(251,191,36,0.55)] md:-translate-y-3",
-    badgeBg: "border-amber-300/60 bg-amber-400/20 text-amber-200",
+    border: "border-amber-300 bg-[var(--cv-surface)]",
+    glow: "md:-translate-y-2",
+    badgeBg: "border-amber-300 bg-amber-50 text-amber-800",
     label: "1st • Champion",
     orderClass: "order-1 md:order-2",
   },
   2: {
-    border: "border-cyan-300/45 bg-gradient-to-b from-[#11193a]/95 to-[#080d22]/95",
-    glow: "shadow-[0_0_32px_-12px_rgba(34,211,238,0.45)]",
-    badgeBg: "border-cyan-300/50 bg-cyan-400/15 text-cyan-200",
+    border: "border-[var(--cv-sage-border)] bg-[var(--cv-surface)]",
+    glow: "",
+    badgeBg: "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]",
     label: "2nd • Vanguard",
     orderClass: "order-2 md:order-1",
   },
   3: {
-    border: "border-purple-400/45 bg-gradient-to-b from-[#151234]/95 to-[#080d22]/95",
-    glow: "shadow-[0_0_32px_-12px_rgba(168,85,247,0.45)]",
-    badgeBg: "border-purple-300/50 bg-purple-400/15 text-purple-200",
+    border: "border-[var(--cv-rose-border)] bg-[var(--cv-surface)]",
+    glow: "",
+    badgeBg: "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]",
     label: "3rd • Challenger",
     orderClass: "order-3",
   },
@@ -103,26 +103,21 @@ export function LeaderboardView({
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header Banner */}
       <motion.section
-        initial={{ opacity: 0, y: 14 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="card-surface relative overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-8"
+        transition={{ duration: 0.3 }}
+        className="border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:p-8"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_85%_10%,rgba(251,191,36,0.14),transparent_60%),radial-gradient(ellipse_55%_50%_at_10%_90%,rgba(34,211,238,0.16),transparent_60%)]"
-        />
-
-        <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/12 px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">
-              <Trophy className="h-3.5 w-3.5 text-amber-300" />
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--cv-rose)]">
+              <Trophy className="h-3.5 w-3.5 text-amber-700" />
               Global Arena Standings
             </span>
-            <h1 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-3 font-serif text-3xl font-normal tracking-tight text-[var(--cv-text)] sm:text-4xl">
               CODEVERSE Global Leaderboard
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--cv-muted)]">
               Live verified player rankings powered by Supabase. Earn XP by
               clearing coding missions, Chapter Assessments, and Major Stage
               Boss battles.
@@ -130,12 +125,12 @@ export function LeaderboardView({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl border border-white/10 bg-[#060b1d]/85 px-5 py-3 text-center">
-              <p className="flex items-center justify-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                <Users className="h-3 w-3 text-cyan-300" />
-                Ranked Heroes
+            <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-5 py-3 text-center">
+              <p className="flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
+                <Users className="h-3 w-3 text-[var(--cv-rose)]" />
+                Ranked Learners
               </p>
-              <p className="mt-1 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white">
+              <p className="mt-1 font-serif text-2xl font-normal text-[var(--cv-text)]">
                 {totalPlayers}
               </p>
             </div>
@@ -144,13 +139,13 @@ export function LeaderboardView({
       </motion.section>
 
       {!rpcReady && (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-sm text-amber-200">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
             <p className="font-semibold">
               Leaderboard RPC migration not applied yet.
             </p>
-            <p className="mt-1 text-xs text-amber-100/85">
+            <p className="mt-1 text-xs text-amber-800">
               Run{" "}
               <code>supabase/migrations/004_leaderboard_and_curriculum_upgrade.sql</code>{" "}
               in your Supabase SQL Editor to activate live verified player
@@ -163,23 +158,23 @@ export function LeaderboardView({
       {loadError && (
         <div
           role="alert"
-          className="mt-6 flex items-center gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/12 p-4 text-xs text-rose-200"
+          className="mt-6 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
 
-      {/* Current User Rank Spotlight (highlighted especially if outside Top 10) */}
+      {/* Current User Rank Spotlight */}
       {isAuthenticated && myRank && (
         <motion.section
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 rounded-2xl border border-cyan-400/45 bg-gradient-to-r from-[#0b163a]/95 via-[#121438]/95 to-[#0b1936]/95 p-5 shadow-[0_0_32px_-12px_rgba(34,211,238,0.5)]"
+          className="mt-6 border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] p-5"
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cyan-300/45 bg-cyan-400/15 font-mono text-base font-bold text-cyan-200">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--cv-rose-border)] bg-[var(--cv-surface)] font-mono text-base font-semibold text-[var(--cv-rose)]">
                 #{myRank.rank}
               </div>
               <GamingAvatar
@@ -188,29 +183,29 @@ export function LeaderboardView({
                 size="sm"
               />
               <div>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyan-300">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--cv-rose)]">
                   {userVisibleInList ? "Your Standing" : "Your Rank (Outside Current Page)"}
                 </span>
-                <p className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+                <p className="font-serif text-lg font-normal text-[var(--cv-text)]">
                   @{myRank.username}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3 sm:min-w-[300px]">
-              <div className="rounded-xl border border-white/10 bg-[#050919]/80 px-3 py-2 text-center">
-                <p className="font-mono text-[10px] uppercase text-slate-400">XP</p>
-                <p className="font-mono text-sm font-bold text-cyan-300">{myRank.xp}</p>
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-center">
+                <p className="font-mono text-[10px] uppercase text-[var(--cv-muted)]">XP</p>
+                <p className="font-mono text-sm font-semibold text-[var(--cv-rose)]">{myRank.xp}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#050919]/80 px-3 py-2 text-center">
-                <p className="font-mono text-[10px] uppercase text-slate-400">Levels</p>
-                <p className="font-mono text-sm font-bold text-emerald-300">
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-center">
+                <p className="font-mono text-[10px] uppercase text-[var(--cv-muted)]">Levels</p>
+                <p className="font-mono text-sm font-semibold text-emerald-700">
                   {myRank.completed_levels}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#050919]/80 px-3 py-2 text-center">
-                <p className="font-mono text-[10px] uppercase text-slate-400">Streak</p>
-                <p className="font-mono text-sm font-bold text-amber-200">
+              <div className="border border-[var(--cv-border)] bg-[var(--cv-surface)] px-3 py-2 text-center">
+                <p className="font-mono text-[10px] uppercase text-[var(--cv-muted)]">Streak</p>
+                <p className="font-mono text-sm font-semibold text-amber-700">
                   {myRank.streak_days}d
                 </p>
               </div>
@@ -220,11 +215,11 @@ export function LeaderboardView({
       )}
 
       {!isAuthenticated && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#080d22]/85 px-5 py-3.5 text-xs text-slate-300">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-[var(--cv-border)] bg-[var(--cv-surface)] px-5 py-3.5 text-xs text-[var(--cv-muted)]">
           <span>Sign in to claim quests and appear on the live global ladder.</span>
           <Link
             href="/login"
-            className="rounded-lg border border-cyan-400/35 bg-cyan-500/15 px-3 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-500/25"
+            className="rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-3.5 py-1.5 font-medium uppercase tracking-wider text-white hover:bg-[var(--cv-sage-hover)]"
           >
             Login to Compete
           </Link>
@@ -233,18 +228,18 @@ export function LeaderboardView({
 
       {/* Empty State */}
       {entries.length === 0 ? (
-        <section className="card-surface mt-8 rounded-3xl border border-white/10 p-10 text-center">
-          <Compass className="mx-auto h-10 w-10 text-cyan-300" />
-          <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white">
+        <section className="mt-8 border border-[var(--cv-border)] bg-[var(--cv-surface)] p-10 text-center">
+          <Compass className="mx-auto h-10 w-10 text-[var(--cv-rose)]" />
+          <h2 className="mt-4 font-serif text-2xl font-normal text-[var(--cv-text)]">
             No Ranked Players Yet
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-300">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[var(--cv-muted)]">
             Complete onboarding and finish your first Coding World mission to
             claim rank #1 on the leaderboard.
           </p>
           <Link
             href="/worlds"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl border border-cyan-300/40 bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-6 inline-flex items-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-5 py-2.5 text-xs font-medium uppercase tracking-wider text-white hover:bg-[var(--cv-sage-hover)]"
           >
             Enter Coding Worlds
           </Link>
@@ -262,16 +257,16 @@ export function LeaderboardView({
                 return (
                   <motion.article
                     key={player.rank}
-                    initial={{ opacity: 0, y: 18 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: player.rank * 0.06 }}
-                    className={`rounded-3xl border p-6 text-center transition-all ${style.border} ${style.glow} ${style.orderClass} ${
-                      player.is_current_user ? "ring-2 ring-cyan-400/70" : ""
+                    transition={{ duration: 0.28, delay: player.rank * 0.04 }}
+                    className={`border p-6 text-center transition-colors ${style.border} ${style.glow} ${style.orderClass} ${
+                      player.is_current_user ? "ring-2 ring-[var(--cv-rose)]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${style.badgeBg}`}
+                        className={`inline-flex items-center gap-1 border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${style.badgeBg}`}
                       >
                         {player.rank === 1 ? (
                           <Crown className="h-3.5 w-3.5" />
@@ -281,7 +276,7 @@ export function LeaderboardView({
                         {style.label}
                       </span>
                       {player.is_current_user && (
-                        <span className="rounded-full bg-cyan-400/20 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
+                        <span className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--cv-rose)]">
                           YOU
                         </span>
                       )}
@@ -295,27 +290,27 @@ export function LeaderboardView({
                       />
                     </div>
 
-                    <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-white">
+                    <h2 className="mt-4 font-serif text-xl font-normal text-[var(--cv-text)]">
                       @{player.username}
                     </h2>
-                    <p className="mt-0.5 font-mono text-xs text-slate-400">
-                      Hero Lv.{player.current_level}
+                    <p className="mt-0.5 font-mono text-xs text-[var(--cv-muted)]">
+                      Level {player.current_level}
                     </p>
 
-                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-[#050816]/80 p-3 font-mono text-xs">
+                    <div className="mt-4 grid grid-cols-3 gap-2 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-3 font-mono text-xs">
                       <div>
-                        <p className="text-[10px] text-slate-400">XP</p>
-                        <p className="font-bold text-cyan-300">{player.xp}</p>
+                        <p className="text-[10px] text-[var(--cv-muted)]">XP</p>
+                        <p className="font-semibold text-[var(--cv-rose)]">{player.xp}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-slate-400">Cleared</p>
-                        <p className="font-bold text-emerald-300">
+                        <p className="text-[10px] text-[var(--cv-muted)]">Cleared</p>
+                        <p className="font-semibold text-emerald-700">
                           {player.completed_levels}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-slate-400">Streak</p>
-                        <p className="font-bold text-amber-200">
+                        <p className="text-[10px] text-[var(--cv-muted)]">Streak</p>
+                        <p className="font-semibold text-amber-700">
                           {player.streak_days}d
                         </p>
                       </div>
@@ -329,34 +324,34 @@ export function LeaderboardView({
           {/* Full Ranked Ladder Table */}
           <section
             aria-label="Ranked Players List"
-            className="card-surface mt-8 overflow-hidden rounded-3xl border border-white/12"
+            className="mt-8 overflow-hidden border border-[var(--cv-border)] bg-[var(--cv-surface)]"
           >
-            <div className="border-b border-white/10 px-6 py-4">
-              <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+            <div className="border-b border-[var(--cv-border)] px-6 py-4">
+              <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
                 Leaderboard Rankings
               </h2>
             </div>
 
-            <div className="divide-y divide-white/8">
+            <div className="divide-y divide-[var(--cv-border)]">
               {entries.map((player) => (
                 <div
                   key={`${player.rank}-${player.username}`}
                   className={`flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors sm:px-6 ${
                     player.is_current_user
-                      ? "bg-cyan-500/12 ring-1 ring-inset ring-cyan-400/40"
-                      : "hover:bg-white/[0.02]"
+                      ? "bg-[var(--cv-rose-soft)]"
+                      : "hover:bg-[var(--cv-ivory)]/60"
                   }`}
                 >
                   <div className="flex items-center gap-3.5 sm:gap-4">
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-bold ${
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center border font-mono text-xs font-semibold ${
                         player.rank === 1
-                          ? "border-amber-300/60 bg-amber-400/15 text-amber-200"
+                          ? "border-amber-300 bg-amber-50 text-amber-800"
                           : player.rank === 2
-                            ? "border-cyan-300/50 bg-cyan-400/15 text-cyan-200"
+                            ? "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]"
                             : player.rank === 3
-                              ? "border-purple-400/50 bg-purple-400/15 text-purple-200"
-                              : "border-white/10 bg-[#060a1b] text-slate-300"
+                              ? "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]"
+                              : "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)]"
                       }`}
                     >
                       #{player.rank}
@@ -366,45 +361,45 @@ export function LeaderboardView({
                       avatarId={player.avatar}
                       completedLevels={player.completed_levels}
                       size="sm"
-                      className="h-10 w-10 rounded-xl"
+                      className="h-10 w-10"
                     />
 
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-[family-name:var(--font-space-grotesk)] text-base font-bold text-white">
+                        <span className="font-serif text-base font-normal text-[var(--cv-text)]">
                           @{player.username}
                         </span>
                         {player.is_current_user && (
-                          <span className="rounded-full border border-cyan-400/40 bg-cyan-400/15 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
+                          <span className="border border-[var(--cv-rose-border)] bg-[var(--cv-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--cv-rose)]">
                             YOU
                           </span>
                         )}
                       </div>
-                      <p className="font-mono text-[11px] text-slate-400">
-                        Hero Lv.{player.current_level} • {player.stars} Stars
+                      <p className="font-mono text-[11px] text-[var(--cv-muted)]">
+                        Level {player.current_level} • {player.stars} Stars
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 sm:gap-6 font-mono text-xs">
+                  <div className="flex items-center gap-4 font-mono text-xs sm:gap-6">
                     <div className="text-right">
-                      <p className="text-[10px] uppercase text-slate-400">Cleared</p>
-                      <p className="inline-flex items-center gap-1 font-semibold text-emerald-300">
+                      <p className="text-[10px] uppercase text-[var(--cv-muted)]">Cleared</p>
+                      <p className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {player.completed_levels}
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[10px] uppercase text-slate-400">Streak</p>
-                      <p className="inline-flex items-center gap-1 font-semibold text-amber-200">
-                        <Flame className="h-3.5 w-3.5 text-amber-300" />
+                      <p className="text-[10px] uppercase text-[var(--cv-muted)]">Streak</p>
+                      <p className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                        <Flame className="h-3.5 w-3.5" />
                         {player.streak_days}d
                       </p>
                     </div>
 
-                    <div className="min-w-[78px] rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-right">
-                      <p className="inline-flex items-center gap-1 font-bold text-cyan-200">
+                    <div className="min-w-[82px] border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-3 py-1.5 text-right">
+                      <p className="inline-flex items-center gap-1 font-semibold text-[var(--cv-rose)]">
                         <Sparkles className="h-3 w-3" />
                         {player.xp} XP
                       </p>
@@ -415,12 +410,12 @@ export function LeaderboardView({
             </div>
 
             {hasMore && (
-              <div className="border-t border-white/10 p-5 text-center">
+              <div className="border-t border-[var(--cv-border)] p-5 text-center">
                 <button
                   type="button"
                   disabled={isPending}
                   onClick={handleLoadMore}
-                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/12 px-5 py-2.5 font-mono text-xs font-semibold text-cyan-200 transition-colors hover:bg-cyan-500/20 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-5 py-2 font-mono text-xs font-medium text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] hover:text-[var(--cv-rose)] disabled:opacity-50"
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>

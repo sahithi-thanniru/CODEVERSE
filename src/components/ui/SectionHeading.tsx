@@ -22,20 +22,23 @@ export function SectionHeading({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-      className={`flex max-w-2xl flex-col gap-3 ${alignment}`}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={`flex max-w-2xl flex-col gap-2.5 ${alignment}`}
     >
-      <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.18em] text-cyan-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+      <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--cv-rose)]">
+        <span className="h-px w-6 bg-[var(--cv-rose)]/50" />
         {eyebrow}
+        {align === "center" && (
+          <span className="h-px w-6 bg-[var(--cv-rose)]/50" />
+        )}
       </span>
-      <h2 className="font-[family-name:var(--font-space-grotesk)] text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]">
+      <h2 className="font-serif text-3xl font-normal tracking-tight text-[var(--cv-text)] sm:text-[2.25rem] sm:leading-[1.2]">
         {title}
       </h2>
-      <p className="text-base leading-relaxed text-slate-300/90 sm:text-lg">
+      <p className="text-sm leading-relaxed text-[var(--cv-muted)] sm:text-[15px]">
         {description}
       </p>
     </motion.div>

@@ -35,7 +35,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const applyFromStorage = () => {
       try {
         const mode = (window.localStorage.getItem(APPEARANCE_STORAGE_KEY) ||
-          "dark") as AppearanceMode;
+          "light") as AppearanceMode;
         const reduced =
           window.localStorage.getItem(MOTION_PREF_STORAGE_KEY) === "true";
         const animEnabled =
@@ -76,7 +76,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const onSystemThemeChange = () => {
       try {
         const mode = (window.localStorage.getItem(APPEARANCE_STORAGE_KEY) ||
-          "dark") as AppearanceMode;
+          "light") as AppearanceMode;
         if (mode === "system") {
           applyAppearanceToDom("system");
         }

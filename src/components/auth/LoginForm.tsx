@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/client";
 import { sanitizeRedirectPath, validateEmail } from "@/lib/validation/auth";
 
@@ -84,6 +85,11 @@ export function LoginForm() {
       }
 
       if (data.user) {
+        trackEvent("login", {
+          feature_name: "email_password",
+          success: true,
+        });
+
         const { data: profile } = await supabase
           .from("profiles")
           .select("onboarding_completed")
@@ -133,14 +139,14 @@ export function LoginForm() {
       {formError && (
         <div
           role="alert"
-          className="space-y-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-200"
+          className="space-y-2 border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
         >
           <p>{formError}</p>
           {needsEmailConfirm && (
             <button
               type="button"
               onClick={handleResendConfirmation}
-              className="font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200 cursor-pointer"
+              className="cursor-pointer font-semibold text-[var(--cv-rose)] underline underline-offset-2"
             >
               Resend confirmation email
             </button>
@@ -149,7 +155,7 @@ export function LoginForm() {
       )}
 
       {resendInfo && (
-        <div className="rounded-xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 text-xs text-cyan-200">
+        <div className="border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] px-4 py-3 text-xs text-[var(--cv-text)]">
           {resendInfo}
         </div>
       )}
@@ -157,7 +163,7 @@ export function LoginForm() {
       <div>
         <label
           htmlFor="login-email"
-          className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          className="block text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]"
         >
           Email Address
         </label>
@@ -170,10 +176,10 @@ export function LoginForm() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="player@codeverse.dev"
           disabled={submitting}
-          className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#060b1d]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-60"
+          className="mt-1.5 w-full rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-surface)] px-4 py-3 text-sm text-[var(--cv-text)] placeholder:text-[var(--cv-muted)]/60 transition-colors focus:border-[var(--cv-rose)] focus:outline-none disabled:opacity-60"
         />
         {fieldErrors.email && (
-          <p className="mt-1.5 text-xs font-medium text-rose-300">
+          <p className="mt-1.5 text-xs font-medium text-rose-700">
             {fieldErrors.email}
           </p>
         )}
@@ -191,20 +197,20 @@ export function LoginForm() {
       />
 
       <div className="flex items-center justify-between gap-2 pt-0.5">
-        <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--cv-muted)]">
           <input
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
             disabled={submitting}
-            className="h-4 w-4 rounded border-white/25 bg-[#060b1d] accent-cyan-400"
+            className="h-4 w-4 border-[var(--cv-border-strong)] accent-[var(--cv-rose)]"
           />
           <span>Remember me</span>
         </label>
 
         <Link
           href="/forgot-password"
-          className="text-xs font-semibold text-cyan-300 transition-colors hover:text-cyan-200"
+          className="text-xs font-semibold text-[var(--cv-rose)] transition-colors hover:underline"
         >
           Forgot password?
         </Link>
@@ -213,19 +219,19 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-5 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_-6px_rgba(34,211,238,0.55)] transition-all hover:brightness-110 disabled:opacity-60 cursor-pointer"
+        className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)] disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-        <span>{submitting ? "Entering Arena..." : "Login"}</span>
+        <span>{submitting ? "Signing In..." : "Login"}</span>
       </button>
 
       <GoogleAuthButton mode="login" />
 
-      <p className="pt-2 text-center text-sm text-slate-400">
+      <p className="pt-2 text-center text-sm text-[var(--cv-muted)]">
         New to CODEVERSE?{" "}
         <Link
           href="/register"
-          className="font-semibold text-cyan-300 transition-colors hover:text-cyan-200"
+          className="font-semibold text-[var(--cv-rose)] transition-colors hover:underline"
         >
           Create an account
         </Link>

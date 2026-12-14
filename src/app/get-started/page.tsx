@@ -27,7 +27,7 @@ export default function GetStartedPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#050816] font-mono text-sm text-cyan-300">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--cv-bg)] font-mono text-sm text-[var(--cv-navy)]">
           Routing to your adventure...
         </div>
       }

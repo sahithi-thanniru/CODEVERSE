@@ -41,21 +41,21 @@ export function GoogleAuthButton({ mode }: GoogleAuthButtonProps) {
   return (
     <div className="space-y-2">
       <div className="relative my-4 flex items-center">
-        <div className="flex-1 border-t border-white/10" />
-        <span className="px-3 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        <div className="flex-1 border-t border-[var(--cv-border)]" />
+        <span className="px-3 font-mono text-[11px] uppercase tracking-wider text-[var(--cv-muted)]">
           Or continue with
         </span>
-        <div className="flex-1 border-t border-white/10" />
+        <div className="flex-1 border-t border-[var(--cv-border)]" />
       </div>
 
       <button
         type="button"
         onClick={handleGoogleAuth}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-[#0a1026] px-4 py-3 text-sm font-semibold text-slate-100 transition-all hover:border-cyan-400/50 hover:bg-[#11193a] disabled:opacity-60 cursor-pointer"
+        className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xs border border-[var(--cv-border-strong)] bg-[var(--cv-ivory)] px-4 py-3 text-sm font-medium text-[var(--cv-text)] transition-colors hover:border-[var(--cv-rose)] disabled:opacity-60"
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
+          <Loader2 className="h-4 w-4 animate-spin text-[var(--cv-rose)]" />
         ) : (
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -70,7 +70,7 @@ export function GoogleAuthButton({ mode }: GoogleAuthButtonProps) {
       </button>
 
       {error && (
-        <p className="text-center text-xs font-medium text-rose-300">{error}</p>
+        <p className="text-center text-xs font-medium text-rose-700">{error}</p>
       )}
     </div>
   );

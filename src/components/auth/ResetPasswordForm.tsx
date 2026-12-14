@@ -53,15 +53,15 @@ export function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="space-y-4 rounded-2xl border border-cyan-400/30 bg-[#070c21]/90 p-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-400/12 text-cyan-300">
+      <div className="space-y-4 border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-6 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-bold text-white">
+        <h2 className="font-serif text-lg font-normal text-[var(--cv-text)]">
           Password Updated
         </h2>
-        <p className="text-sm text-slate-300">
-          Your credentials have been secured. Redirecting to your command deck...
+        <p className="text-sm text-[var(--cv-muted)]">
+          Your credentials have been secured. Redirecting to your dashboard...
         </p>
       </div>
     );
@@ -72,7 +72,7 @@ export function ResetPasswordForm() {
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-200"
+          className="border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
         >
           {formError}
         </div>
@@ -105,17 +105,17 @@ export function ResetPasswordForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 px-5 py-3.5 text-sm font-semibold tracking-wide text-white shadow-[0_0_28px_-6px_rgba(34,211,238,0.55)] transition-all hover:brightness-110 disabled:opacity-60 cursor-pointer"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xs border border-[var(--cv-sage)] bg-[var(--cv-sage)] px-5 py-3 text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[var(--cv-sage-hover)] disabled:opacity-60"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         <span>{submitting ? "Updating Password..." : "Update Password"}</span>
       </button>
 
-      <p className="pt-2 text-center text-sm text-slate-400">
+      <p className="pt-2 text-center text-sm text-[var(--cv-muted)]">
         Need another link?{" "}
         <Link
           href="/forgot-password"
-          className="font-semibold text-cyan-300 transition-colors hover:text-cyan-200"
+          className="font-semibold text-[var(--cv-rose)] transition-colors hover:underline"
         >
           Request reset
         </Link>

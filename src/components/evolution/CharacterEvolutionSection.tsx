@@ -41,28 +41,28 @@ export function CharacterEvolutionSection({
   return (
     <section
       aria-label="Character Evolution Progression"
-      className="card-surface mt-6 rounded-3xl border border-white/12 p-6 sm:p-8"
+      className="mt-6 border border-[var(--cv-border)] bg-[var(--cv-surface)] p-6 sm:p-8"
     >
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--cv-border)] pb-5 sm:flex-row sm:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-purple-200">
-            <Zap className="h-3.5 w-3.5 text-amber-300" />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--cv-rose)]">
+            <Zap className="h-3.5 w-3.5" />
             Character Evolution
           </span>
-          <h2 className="mt-2 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white">
+          <h2 className="mt-1.5 font-serif text-2xl font-normal text-[var(--cv-text)]">
             {hero.name} • Stage {evoProgress.currentStage.stageNumber}:{" "}
-            <span className="text-cyan-300">{evoProgress.currentStage.title}</span>
+            <span className="text-[var(--cv-rose)]">{evoProgress.currentStage.title}</span>
           </h2>
-          <p className="mt-1 text-xs text-slate-300">
-            Characters evolve visually as you clear coding levels across any world — no coins required.
+          <p className="mt-1 text-xs text-[var(--cv-muted)]">
+            Characters evolve visually as you complete learning levels across any world — earned strictly through study progress.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#060b1d]/90 px-4 py-3 text-left sm:text-right">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+        <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-4 py-3 text-left sm:text-right">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
             Overall Progress
           </p>
-          <p className="mt-0.5 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-cyan-300">
+          <p className="mt-0.5 font-serif text-xl font-normal text-[var(--cv-sage)]">
             {evoProgress.completedLevels} Levels Cleared
           </p>
         </div>
@@ -71,7 +71,7 @@ export function CharacterEvolutionSection({
       {/* Main Split: Inspected Character Form + Progress Bar + 5-Stage Previews */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Left: Character Preview Card */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#060b1d]/90 p-5 text-center lg:col-span-4">
+        <div className="flex flex-col items-center justify-center border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-5 text-center lg:col-span-4">
           <div className="relative">
             <GamingAvatar
               avatarId={hero.id}
@@ -80,7 +80,7 @@ export function CharacterEvolutionSection({
               className={inspectedUnlocked ? "" : "opacity-75 grayscale-[35%]"}
             />
             {!inspectedUnlocked && (
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full border border-amber-400/45 bg-[#090d22] px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-200 whitespace-nowrap">
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800">
                 <Lock className="h-2.5 w-2.5" />
                 Requires {inspectedStage.minLevels} Lvls
               </span>
@@ -88,15 +88,15 @@ export function CharacterEvolutionSection({
           </div>
 
           <span
-            className={`mt-5 inline-flex items-center gap-1 rounded-full border px-3 py-0.5 font-mono text-[11px] font-bold uppercase ${inspectedStage.badgeCls}`}
+            className={`mt-5 inline-flex items-center gap-1 border px-3 py-0.5 font-mono text-[11px] font-semibold uppercase ${inspectedStage.badgeCls}`}
           >
             {inspectedStage.stageNumber === 5 && (
-              <Crown className="h-3 w-3 text-amber-300" />
+              <Crown className="h-3 w-3 text-amber-700" />
             )}
             Stage {inspectedStage.stageNumber}: {inspectedStage.title}
           </span>
 
-          <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+          <p className="mt-2.5 text-xs leading-relaxed text-[var(--cv-muted)]">
             {inspectedStage.appearanceSummary}
           </p>
 
@@ -104,7 +104,7 @@ export function CharacterEvolutionSection({
             {inspectedStage.perks.map((perk) => (
               <span
                 key={perk}
-                className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-cyan-200"
+                className="border border-[var(--cv-border)] bg-[var(--cv-surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--cv-text)]"
               >
                 {perk}
               </span>
@@ -114,33 +114,33 @@ export function CharacterEvolutionSection({
 
         {/* Right: Milestone Progress Bar + All 5 Evolution Forms */}
         <div className="flex flex-col justify-between space-y-5 lg:col-span-8">
-          <div className="rounded-2xl border border-white/10 bg-[#060b1d]/90 p-4 sm:p-5">
+          <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono font-semibold text-slate-200">
+              <span className="font-mono font-semibold text-[var(--cv-text)]">
                 {evoProgress.nextStage ? (
                   <>
                     Next Evolution:{" "}
-                    <span className="text-purple-300">
+                    <span className="text-[var(--cv-rose)]">
                       {evoProgress.nextStage.title} ({evoProgress.nextStage.minLevels} Levels)
                     </span>
                   </>
                 ) : (
-                  <span className="text-amber-300">
+                  <span className="text-amber-700">
                     Max Evolution Reached: Legendary Hero!
                   </span>
                 )}
               </span>
 
-              <span className="font-mono font-bold text-cyan-300">
+              <span className="font-mono font-semibold text-[var(--cv-sage)]">
                 {evoProgress.nextStage
                   ? `${evoProgress.levelsToNext} levels remaining (${evoProgress.progressPercent}%)`
                   : "100% Evolved"}
               </span>
             </div>
 
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-3 h-2 overflow-hidden bg-[var(--cv-border)]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-amber-400 transition-all duration-500"
+                className="h-full bg-[var(--cv-sage)] transition-all duration-500"
                 style={{
                   width: `${Math.max(evoProgress.completedLevels > 0 ? 6 : 0, evoProgress.progressPercent)}%`,
                 }}
@@ -148,9 +148,9 @@ export function CharacterEvolutionSection({
             </div>
           </div>
 
-          {/* Interactive 5-Stage Evolution Strip (Unlocked + Locked Previews) */}
+          {/* Interactive 5-Stage Evolution Strip */}
           <div>
-            <p className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
               Evolution Stages (Click to Preview Appearance)
             </p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -164,12 +164,12 @@ export function CharacterEvolutionSection({
                     key={stage.id}
                     type="button"
                     onClick={() => setInspectedStageId(stage.id)}
-                    className={`relative flex cursor-pointer flex-col items-center rounded-2xl border p-3 text-center transition-all ${
+                    className={`relative flex cursor-pointer flex-col items-center border p-3 text-center transition-colors ${
                       selected
-                        ? "border-cyan-400 bg-cyan-500/15 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)]"
+                        ? "border-[var(--cv-rose)] bg-[var(--cv-rose-soft)]"
                         : unlocked
-                          ? "border-emerald-400/35 bg-emerald-500/8 hover:border-cyan-400/50"
-                          : "border-white/10 bg-[#050918]/80 opacity-75 hover:opacity-100"
+                          ? "border-emerald-200 bg-emerald-50/70 hover:border-[var(--cv-rose)]"
+                          : "border-[var(--cv-border)] bg-[var(--cv-ivory)] opacity-80 hover:opacity-100"
                     }`}
                   >
                     <GamingAvatar
@@ -178,22 +178,22 @@ export function CharacterEvolutionSection({
                       size="sm"
                       className={unlocked ? "" : "opacity-65 grayscale-[40%]"}
                     />
-                    <span className="mt-2 font-mono text-xs font-bold text-white">
+                    <span className="mt-2 font-mono text-xs font-semibold text-[var(--cv-text)]">
                       {stage.title}
                     </span>
-                    <span className="mt-0.5 font-mono text-[10px] text-slate-400">
+                    <span className="mt-0.5 font-mono text-[10px] text-[var(--cv-muted)]">
                       {stage.minLevels === 0 ? "Start" : `${stage.minLevels} Lvls`}
                     </span>
 
-                    <span className="mt-1.5 inline-flex items-center gap-1 font-mono text-[9px] font-bold uppercase">
+                    <span className="mt-1.5 inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase">
                       {isCurrent ? (
-                        <span className="text-cyan-300">Current</span>
+                        <span className="text-[var(--cv-rose)]">Current</span>
                       ) : unlocked ? (
-                        <span className="inline-flex items-center gap-0.5 text-emerald-300">
+                        <span className="inline-flex items-center gap-0.5 text-emerald-700">
                           <CheckCircle2 className="h-2.5 w-2.5" /> Unlocked
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-0.5 text-amber-200/85">
+                        <span className="inline-flex items-center gap-0.5 text-amber-700">
                           <Lock className="h-2.5 w-2.5" /> Locked
                         </span>
                       )}
@@ -207,9 +207,9 @@ export function CharacterEvolutionSection({
       </div>
 
       {/* Evolution History Log */}
-      <div className="mt-6 border-t border-white/10 pt-5">
-        <h3 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
-          <Sparkles className="h-3.5 w-3.5 text-purple-300" />
+      <div className="mt-6 border-t border-[var(--cv-border)] pt-5">
+        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--cv-text)]">
+          <Sparkles className="h-3.5 w-3.5 text-[var(--cv-rose)]" />
           Evolution History
         </h3>
 
@@ -217,18 +217,18 @@ export function CharacterEvolutionSection({
           {history.map((entry) => (
             <div
               key={entry.stage.id}
-              className="flex items-center justify-between rounded-xl border border-white/10 bg-[#060b1d]/85 px-3.5 py-2.5 text-xs"
+              className="flex items-center justify-between border border-[var(--cv-border)] bg-[var(--cv-ivory)] px-3.5 py-2.5 text-xs"
             >
               <div>
-                <span className="font-mono font-bold text-white">
+                <span className="font-mono font-semibold text-[var(--cv-text)]">
                   Stage {entry.stage.stageNumber}: {entry.stage.title}
                 </span>
-                <p className="mt-0.5 font-mono text-[10px] text-cyan-300">
+                <p className="mt-0.5 font-mono text-[10px] text-[var(--cv-rose)]">
                   {entry.unlockedVia}
                 </p>
               </div>
               {entry.unlockedAt && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--cv-muted)]">
                   <Clock className="h-3 w-3" />
                   {new Date(entry.unlockedAt).toLocaleDateString()}
                 </span>

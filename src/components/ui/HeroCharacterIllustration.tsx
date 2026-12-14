@@ -1,286 +1,173 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Flame, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+import { BookOpen, Feather } from "lucide-react";
 import { useState } from "react";
 
-interface AuraPreset {
+interface EditorialPlate {
   id: string;
   label: string;
-  world: string;
+  category: string;
+  title: string;
   code: string;
-  reward: string;
-  primaryHex: string;
-  secondaryHex: string;
-  badgeClass: string;
+  outcome: string;
 }
 
-const AURA_PRESETS: AuraPreset[] = [
+const EDITORIAL_PLATES: EditorialPlate[] = [
   {
     id: "python",
     label: "Python",
-    world: "Serpent Spire • Mission 04",
-    code: "def defeat_boss(xp): return xp * 2",
-    reward: "+250 XP • +80 Coins",
-    primaryHex: "#22D3EE",
-    secondaryHex: "#A855F7",
-    badgeClass: "border-cyan-400/40 bg-cyan-400/15 text-cyan-200",
+    category: "Programming Foundations",
+    title: "Structured Logic & Functions",
+    code: "def score_quest(xp):\n    return xp * 2",
+    outcome: "+250 XP • Chapter I Complete",
   },
   {
     id: "js",
-    label: "JS",
-    world: "Neon Nexus • Mission 10",
-    code: "await portal.unlock('BossTier1');",
-    reward: "+400 XP • Boss Key",
-    primaryHex: "#38BDF8",
-    secondaryHex: "#C084FC",
-    badgeClass: "border-purple-400/40 bg-purple-400/15 text-purple-200",
+    label: "JavaScript",
+    category: "Interactive Web",
+    title: "Async Workflows & DOM",
+    code: "const level = await loadLesson(10);",
+    outcome: "+400 XP • Milestone Verified",
   },
   {
     id: "ai",
-    label: "AI",
-    world: "Neural Horizon • Boss Gate",
-    code: "agent.optimize(reward_policy=True)",
-    reward: "+600 XP • Cyber Visor",
-    primaryHex: "#A855F7",
-    secondaryHex: "#22D3EE",
-    badgeClass: "border-indigo-400/40 bg-indigo-400/15 text-indigo-200",
+    label: "AI & ML",
+    category: "Adaptive Intelligence",
+    title: "Guided Concept Mastery",
+    code: "tutor.explain(topic='Recursion')",
+    outcome: "+600 XP • Assessment Cleared",
   },
 ];
 
 export function HeroCharacterIllustration() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const active = AURA_PRESETS[activeIndex];
+  const active = EDITORIAL_PLATES[activeIndex];
 
   return (
-    <div className="relative mx-auto w-full max-w-[520px] select-none">
-      {/* Ambient radial halo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-6 rounded-full opacity-60 blur-3xl transition-colors duration-500"
-        style={{
-          background: `radial-gradient(circle at 50% 45%, ${active.primaryHex}33, ${active.secondaryHex}28 45%, transparent 72%)`,
-        }}
-      />
+    <div className="mx-auto w-full max-w-[520px] select-none">
+      {/* Classic rectangular editorial showcase plate */}
+      <div className="border border-[var(--cv-border)] bg-[var(--cv-ivory)] p-5 sm:p-7">
+        {/* Top edition bar */}
+        <div className="flex items-center justify-between border-b border-[var(--cv-border)] pb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--cv-muted)]">
+          <span className="inline-flex items-center gap-1.5 text-[var(--cv-rose)]">
+            <Feather className="h-3.5 w-3.5" />
+            Study Folio • No. 01
+          </span>
+          <span>14-Day Study Streak</span>
+        </div>
 
-      {/* Main arena stage card */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1128]/90 p-5 sm:p-7 shadow-[0_28px_80px_-24px_rgba(6,182,212,0.35),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl">
-        <div className="bg-cyber-grid pointer-events-none absolute inset-0 opacity-45" />
+        {/* Clean sunlit architectural study illustration */}
+        <div className="relative my-5 flex h-[220px] items-center justify-center overflow-hidden border border-[var(--cv-border)] bg-[var(--cv-surface)] sm:h-[240px]">
+          {/* Subtle botanical & architectural editorial SVG backdrop */}
+          <svg
+            viewBox="0 0 420 220"
+            className="h-full w-full"
+            fill="none"
+            aria-label="Classic editorial study desk illustration"
+          >
+            <rect width="420" height="220" fill="#FFFFFF" />
+            <rect x="24" y="20" width="372" height="180" fill="#F8F7F4" stroke="#EAEAEA" />
 
-        {/* Top HUD row */}
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#070b1c]/85 px-3 py-1.5 text-xs font-medium text-slate-200">
-            <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="font-mono tracking-wider">CYBER KNIGHT • LVL 18</span>
-          </div>
+            {/* Soft botanical sage & dusty rose corner accents */}
+            <circle cx="80" cy="64" r="34" fill="#F3F7F5" />
+            <circle cx="344" cy="156" r="40" fill="#FBF6F7" />
+            <path
+              d="M66 96C66 72 82 54 102 48M80 98C80 80 90 66 104 60"
+              stroke="#78968D"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M352 124C342 140 326 152 308 158M344 134C338 146 328 154 316 158"
+              stroke="#A77B83"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200">
-            <Flame className="h-3.5 w-3.5 text-cyan-300" />
-            <span>14d Streak</span>
+            {/* Open editorial notebook in center */}
+            <rect
+              x="110"
+              y="44"
+              width="200"
+              height="132"
+              fill="#FFFFFF"
+              stroke="#D6D6D6"
+              strokeWidth="1.2"
+            />
+            <line x1="210" y1="44" x2="210" y2="176" stroke="#EAEAEA" strokeWidth="1.2" />
+
+            {/* Left page typography lines */}
+            <rect x="126" y="62" width="44" height="4" fill="#A77B83" />
+            <rect x="126" y="76" width="68" height="3" fill="#292929" />
+            <rect x="126" y="85" width="60" height="3" fill="#777777" />
+            <rect x="126" y="94" width="64" height="3" fill="#777777" />
+            <rect x="126" y="109" width="68" height="36" fill="#F8F7F4" stroke="#EAEAEA" />
+            <line x1="134" y1="121" x2="174" y2="121" stroke="#78968D" strokeWidth="2" />
+            <line x1="134" y1="131" x2="184" y2="131" stroke="#A77B83" strokeWidth="2" />
+
+            {/* Right page clean code & bookmark ribbon */}
+            <rect x="226" y="62" width="52" height="4" fill="#78968D" />
+            <rect x="226" y="76" width="68" height="3" fill="#292929" />
+            <rect x="226" y="85" width="54" height="3" fill="#777777" />
+            <rect x="226" y="98" width="68" height="47" fill="#F8F7F4" stroke="#EAEAEA" />
+            <circle cx="260" cy="121" r="13" stroke="#A77B83" strokeWidth="1.4" />
+            <path
+              d="M254 121L258.5 125.5L266.5 117.5"
+              stroke="#78968D"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Minimal bookmark tag */}
+            <path d="M292 44V68L285 62L278 68V44H292Z" fill="#A77B83" />
+          </svg>
+        </div>
+
+        {/* Subject switcher tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--cv-border)] pb-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--cv-rose)]">
+            {active.category}
+          </span>
+          <div className="flex items-center gap-1">
+            {EDITORIAL_PLATES.map((preset, index) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={`cursor-pointer border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  index === activeIndex
+                    ? "border-[var(--cv-sage)] bg-[var(--cv-sage)] text-white"
+                    : "border-[var(--cv-border)] bg-[var(--cv-surface)] text-[var(--cv-muted)] hover:border-[var(--cv-rose)] hover:text-[var(--cv-text)]"
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Central animated character + orbital rings */}
-        <div className="relative z-10 my-5 flex h-[270px] sm:h-[300px] items-center justify-center">
-          {/* Outer rotating rune ring */}
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute h-64 w-64 sm:h-72 sm:w-72 rounded-full border border-dashed border-cyan-400/25"
-          />
-
-          {/* Inner counter-rotating arc */}
-          <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border border-purple-400/30 border-t-cyan-400/70 border-r-transparent"
-          />
-
-          {/* Floating syntax chips */}
-          <motion.div
-            animate={{ y: [-6, 6, -6] }}
-            transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-2 top-8 sm:left-5 rounded-xl border border-cyan-400/30 bg-[#0d1533]/90 px-3 py-1.5 font-mono text-xs text-cyan-300 shadow-[0_0_20px_-6px_rgba(34,211,238,0.5)]"
-          >
-            {"{ xp: +250 }"}
-          </motion.div>
-
-          <motion.div
-            animate={{ y: [6, -6, 6] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute right-2 top-14 sm:right-4 rounded-xl border border-purple-400/35 bg-[#12163a]/90 px-3 py-1.5 font-mono text-xs text-purple-200 shadow-[0_0_20px_-6px_rgba(168,85,247,0.55)]"
-          >
-            {"<BossStage />"}
-          </motion.div>
-
-          {/* Animated Cyber-Coder Character SVG */}
-          <motion.div
-            animate={{ y: [-7, 7, -7] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="relative z-10 flex items-center justify-center"
-          >
-            <svg
-              viewBox="0 0 240 240"
-              className="h-56 w-56 sm:h-64 sm:w-64 drop-shadow-[0_16px_32px_rgba(34,211,238,0.22)]"
-              fill="none"
-              aria-label="Animated CODEVERSE cyber-coder hero character"
-            >
-              <defs>
-                <linearGradient id="armorGrad" x1="60" y1="45" x2="180" y2="210" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#1E295A" />
-                  <stop offset="1" stopColor="#0B1026" />
-                </linearGradient>
-                <linearGradient id="neonStroke" x1="50" y1="30" x2="195" y2="205" gradientUnits="userSpaceOnUse">
-                  <stop stopColor={active.primaryHex} />
-                  <stop offset="1" stopColor={active.secondaryHex} />
-                </linearGradient>
-                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-                  <stop stopColor={active.primaryHex} stopOpacity="0.95" />
-                  <stop offset="1" stopColor={active.secondaryHex} stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* Energy pedestal shadow */}
-              <ellipse cx="120" cy="212" rx="68" ry="12" fill="url(#coreGlow)" opacity="0.45" />
-              <ellipse cx="120" cy="212" rx="54" ry="7" stroke="url(#neonStroke)" strokeWidth="1.5" strokeDasharray="5 5" />
-
-              {/* Cyber Cloak / Cape */}
-              <path
-                d="M74 114L50 186L88 176L120 192L152 176L190 186L166 114"
-                fill="#0D1330"
-                stroke="url(#neonStroke)"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-
-              {/* Torso Armor */}
-              <path
-                d="M84 112C84 102 96 96 120 96C144 96 156 102 156 112L164 168C164 178 144 186 120 186C96 186 76 178 76 168L84 112Z"
-                fill="url(#armorGrad)"
-                stroke="url(#neonStroke)"
-                strokeWidth="2"
-              />
-
-              {/* Chest Code Core Emblem */}
-              <polygon
-                points="120,116 138,127 138,149 120,160 102,149 102,127"
-                fill="#070B1C"
-                stroke="url(#neonStroke)"
-                strokeWidth="2"
-              />
-              <path
-                d="M114 132L108 138L114 144M126 132L132 138L126 144M122 130L118 146"
-                stroke={active.primaryHex}
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
-              {/* Shoulder Pauldrons */}
-              <path
-                d="M66 114C66 100 80 94 94 102L88 124L66 118V114Z"
-                fill="#16204A"
-                stroke={active.primaryHex}
-                strokeWidth="1.8"
-              />
-              <path
-                d="M174 114C174 100 160 94 146 102L152 124L174 118V114Z"
-                fill="#16204A"
-                stroke={active.secondaryHex}
-                strokeWidth="1.8"
-              />
-
-              {/* Head / Cyber Helmet & Hood */}
-              <path
-                d="M86 64C86 42 102 30 120 30C138 30 154 42 154 64V84C154 96 139 104 120 104C101 104 86 96 86 84V64Z"
-                fill="url(#armorGrad)"
-                stroke="url(#neonStroke)"
-                strokeWidth="2.2"
-              />
-              {/* Headset side emitters */}
-              <rect x="78" y="58" width="9" height="24" rx="4.5" fill="#1E295A" stroke={active.primaryHex} strokeWidth="1.8" />
-              <rect x="153" y="58" width="9" height="24" rx="4.5" fill="#1E295A" stroke={active.secondaryHex} strokeWidth="1.8" />
-
-              {/* Glowing Cyber Visor */}
-              <rect
-                x="93"
-                y="56"
-                width="54"
-                height="24"
-                rx="10"
-                fill="#060A18"
-                stroke="url(#neonStroke)"
-                strokeWidth="1.8"
-              />
-              {/* Visor eyes / code brackets */}
-              <motion.g
-                animate={{ opacity: [0.75, 1, 0.75] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <rect x="103" y="64" width="12" height="5" rx="2.5" fill={active.primaryHex} />
-                <rect x="125" y="64" width="12" height="5" rx="2.5" fill={active.secondaryHex} />
-              </motion.g>
-
-              {/* Levitating Holographic Code Cube */}
-              <motion.g
-                animate={{ y: [-4, 4, -4] }}
-                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <circle cx="120" cy="184" r="22" fill="url(#coreGlow)" opacity="0.45" />
-                <path
-                  d="M120 168L135 176.5V193.5L120 202L105 193.5V176.5L120 168Z"
-                  fill="#0B1330"
-                  stroke="url(#neonStroke)"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M105 176.5L120 185L135 176.5M120 185V202"
-                  stroke={active.primaryHex}
-                  strokeWidth="1.5"
-                />
-              </motion.g>
-            </svg>
-          </motion.div>
-        </div>
-
-        {/* Interactive Mission Console Footer */}
-        <div className="relative z-10 rounded-2xl border border-white/10 bg-[#060a19]/90 p-3.5 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Terminal className="h-3.5 w-3.5 text-cyan-400" />
-              <span className="font-medium">{active.world}</span>
-            </div>
-
-            <div className="flex items-center gap-1" role="tablist" aria-label="Preview world aura">
-              {AURA_PRESETS.map((preset, idx) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeIndex}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
-                    idx === activeIndex
-                      ? preset.badgeClass + " border"
-                      : "text-slate-400 hover:text-white border border-transparent"
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <code className="font-mono text-xs text-cyan-200 truncate">
-              {active.code}
-            </code>
-            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-purple-300">
-              <Sparkles className="h-3 w-3 text-cyan-300" />
-              {active.reward}
+        {/* Clean excerpt */}
+        <motion.div
+          key={active.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className="mt-4 bg-[var(--cv-surface)] p-4 border border-[var(--cv-border)]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-serif text-base font-medium text-[var(--cv-text)]">
+              {active.title}
+            </h3>
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--cv-sage)]">
+              <BookOpen className="h-3.5 w-3.5" />
+              {active.outcome}
             </span>
           </div>
-        </div>
+          <pre className="mt-2.5 overflow-x-auto border-t border-[var(--cv-border)] pt-2.5 font-mono text-xs leading-relaxed text-[var(--cv-muted)]">
+            <code>{active.code}</code>
+          </pre>
+        </motion.div>
       </div>
     </div>
   );

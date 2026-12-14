@@ -22,27 +22,27 @@ export const RARITY_CONFIG: Record<
   }
 > = {
   Common: {
-    badgeCls: "border-slate-400/35 bg-slate-500/15 text-slate-200",
-    ringCls: "border-cyan-400/30",
-    glowCss: "0 0 18px -8px rgba(34, 211, 238, 0.45)",
+    badgeCls: "border-[var(--cv-border)] bg-[var(--cv-ivory)] text-[var(--cv-muted)]",
+    ringCls: "border-[var(--cv-border-strong)]",
+    glowCss: "0 2px 10px -6px rgba(41, 41, 41, 0.12)",
     label: "Common",
   },
   Rare: {
-    badgeCls: "border-cyan-400/45 bg-cyan-500/15 text-cyan-200",
-    ringCls: "border-cyan-400/55",
-    glowCss: "0 0 24px -6px rgba(34, 211, 238, 0.65)",
+    badgeCls: "border-[var(--cv-sage-border)] bg-[var(--cv-sage-soft)] text-[var(--cv-sage)]",
+    ringCls: "border-[var(--cv-sage)]/55",
+    glowCss: "0 4px 14px -6px rgba(120, 150, 141, 0.22)",
     label: "Rare",
   },
   Epic: {
-    badgeCls: "border-purple-400/55 bg-purple-500/20 text-purple-200",
-    ringCls: "border-purple-400/65",
-    glowCss: "0 0 28px -5px rgba(168, 85, 247, 0.75)",
+    badgeCls: "border-[var(--cv-rose-border)] bg-[var(--cv-rose-soft)] text-[var(--cv-rose)]",
+    ringCls: "border-[var(--cv-rose)]/60",
+    glowCss: "0 4px 16px -6px rgba(167, 123, 131, 0.25)",
     label: "Epic",
   },
   Legendary: {
-    badgeCls: "border-amber-300/75 bg-amber-500/20 text-amber-200",
-    ringCls: "border-amber-300/80",
-    glowCss: "0 0 34px -4px rgba(251, 191, 36, 0.85)",
+    badgeCls: "border-amber-300 bg-amber-50 text-amber-800",
+    ringCls: "border-amber-400/75",
+    glowCss: "0 6px 18px -6px rgba(180, 83, 9, 0.22)",
     label: "Legendary",
   },
 };
